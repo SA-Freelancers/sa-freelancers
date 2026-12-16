@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -40,29 +41,31 @@ export default function LoginPage() {
     } = await supabase.auth.getUser();
 
     if (user) {
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("suspended")
-    .eq("id", user.id)
-    .single();
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("suspended")
+        .eq("id", user.id)
+        .single();
 
-  if (profile?.suspended) {
-    await supabase.auth.signOut();
-    setMessage("Your account has been suspended. Please contact support.");
-    setLoading(false);
-    return;
-  }
+      if (profile?.suspended) {
+        await supabase.auth.signOut();
+        setMessage(
+          "Your account has been suspended. Please contact support."
+        );
+        setLoading(false);
+        return;
+      }
 
-  await supabase
-    .from("profiles")
-    .update({
-      last_seen: new Date().toISOString(),
-    })
-    .eq("id", user.id);
-}
+      await supabase
+        .from("profiles")
+        .update({
+          last_seen: new Date().toISOString(),
+        })
+        .eq("id", user.id);
+    }
 
-    router.push("/dashboard");
-    setLoading(false);
+    // All authenticated users land on the homepage.
+    router.replace("/");
   };
 
   return (
@@ -104,9 +107,11 @@ export default function LoginPage() {
         </button>
 
         {message && <p className="auth-error">{message}</p>}
-<p className="auth-footer-text">
-  <Link href="/forgot-password">Forgot Password?</Link>
-</p>
+
+        <p className="auth-footer-text">
+          <Link href="/forgot-password">Forgot Password?</Link>
+        </p>
+
         <p className="auth-footer-text">
           No account? <Link href="/register">Create one</Link>
         </p>

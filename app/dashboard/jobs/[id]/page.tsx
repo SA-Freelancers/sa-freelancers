@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -129,6 +130,7 @@ export default function JobDetailsPage() {
       ...(data as Job),
       application_count: Number(countRow?.application_count ?? 0) || 0,
     });
+
     setLoading(false);
   };
 
@@ -316,30 +318,28 @@ export default function JobDetailsPage() {
         <div className="dark-card job-card">
           <h2>Project Overview</h2>
 
-          <div className="job-meta">
-            <p>
-              💰 <strong>Budget</strong>
-              <br />
-              R{Number(job.budget || 0).toLocaleString("en-ZA")}
-            </p>
+          <div className="job-overview-grid">
+            <div className="job-overview-item">
+              <span className="job-overview-label">💰 Budget</span>
+              <strong>
+                R{Number(job.budget || 0).toLocaleString("en-ZA")}
+              </strong>
+            </div>
 
-            <p>
-              👥 <strong>Applicants</strong>
-              <br />
-              {job.application_count ?? 0}
-            </p>
+            <div className="job-overview-item">
+              <span className="job-overview-label">👥 Applicants</span>
+              <strong>{job.application_count ?? 0}</strong>
+            </div>
 
-            <p>
-              🌍 <strong>Location</strong>
-              <br />
-              {job.location || "Remote"}
-            </p>
+            <div className="job-overview-item">
+              <span className="job-overview-label">🌍 Location</span>
+              <strong>{job.location || "Remote"}</strong>
+            </div>
 
-            <p>
-              🕒 <strong>Posted</strong>
-              <br />
-              {getPostedTime(job.created_at)}
-            </p>
+            <div className="job-overview-item">
+              <span className="job-overview-label">🕒 Posted</span>
+              <strong>{getPostedTime(job.created_at)}</strong>
+            </div>
           </div>
 
           <div className="profile-divider" />
