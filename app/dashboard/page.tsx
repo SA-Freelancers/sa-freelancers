@@ -46,63 +46,6 @@ type Profile = {
 };
 
 // ==================================================
-// PROFILE SKILLS CHECK
-// ==================================================
-
-function hasProfileSkills(
-  value:
-    | string[]
-    | string
-    | null
-    | undefined
-): boolean {
-  if (Array.isArray(value)) {
-    return value.some(
-      (item) =>
-        typeof item === "string" &&
-        item.trim().length > 0
-    );
-  }
-
-  if (typeof value === "string") {
-    const trimmed =
-      value.trim();
-
-    if (!trimmed) {
-      return false;
-    }
-
-    try {
-      const parsed: unknown =
-        JSON.parse(trimmed);
-
-      if (Array.isArray(parsed)) {
-        return parsed.some(
-          (item) =>
-            typeof item ===
-              "string" &&
-            item.trim().length >
-              0
-        );
-      }
-    } catch {
-      // Not JSON.
-      // Treat it as comma-separated text.
-    }
-
-    return trimmed
-      .split(",")
-      .some(
-        (item) =>
-          item.trim().length >
-          0
-      );
-  }
-
-  return false;
-}
-
-// ==================================================
 // DASHBOARD
 // ==================================================
 
@@ -155,8 +98,9 @@ export default function DashboardPage() {
   // ==================================================
 
   const calculateProfileCompletion =
-    (
-      profile: Profile
+    async (
+      profile: Profile,
+      userId: string
     ) => {
       const isClient =
         profile.role ===
@@ -164,6 +108,7 @@ export default function DashboardPage() {
 
       // ==============================================
       // CLIENT PROFILE COMPLETION
+      // Keep the existing two-field client criteria.
       // ==============================================
 
       if (isClient) {
@@ -222,134 +167,55 @@ export default function DashboardPage() {
 
       // ==============================================
       // FREELANCER PROFILE COMPLETION
+      // Use the shared utility so the dashboard and
+      // profile editor apply the same requirements.
       // ==============================================
 
-      const checks = [
-        {
-          label:
-            "Full Name",
+      const {
+        data: portfolioProjects,
+        error: portfolioProjectsError,
+      } = await supabase
+        .from("portfolio_projects")
+        .select("id")
+        .eq("freelancer_id", userId)
+        .limit(1);
 
-          complete:
-            !!profile.full_name?.trim(),
-        },
-
-        {
-          label:
-            "Professional Headline",
-
-          complete:
-            !!profile.headline?.trim(),
-        },
-
-        {
-          label:
-            "Professional Bio",
-
-          complete:
-            !!profile.bio?.trim(),
-        },
-
-        {
-          label:
-            "Category",
-
-          complete:
-            !!profile.category?.trim(),
-        },
-
-        {
-          label:
-            "Profile Picture",
-
-          complete:
-            !!profile.avatar_url?.trim(),
-        },
-
-        {
-          label:
-            "CV",
-
-          complete:
-            !!profile.cv_url?.trim(),
-        },
-
-        {
-          label:
-            "Portfolio",
-
-          complete:
-            !!profile.portfolio_url?.trim(),
-        },
-
-        {
-          label:
-            "Skills",
-
-          complete:
-            hasProfileSkills(
-              profile.skills
-            ),
-        },
-
-        {
-          label:
-            "Hourly Rate",
-
-          complete:
-            typeof profile.hourly_rate ===
-              "number" &&
-            Number.isFinite(
-              profile.hourly_rate
-            ) &&
-            profile.hourly_rate >
-              0,
-        },
-
-        {
-          label:
-            "Years of Experience",
-
-          complete:
-            typeof profile.years_experience ===
-              "number" &&
-            Number.isFinite(
-              profile.years_experience
-            ) &&
-            profile.years_experience >=
-              0,
-        },
-      ];
-
-      const completed =
-        checks.filter(
-          (item) =>
-            item.complete
-        ).length;
-
-      const missing =
-        checks
-          .filter(
-            (item) =>
-              !item.complete
-          )
-          .map(
-            (item) =>
-              item.label
-          );
-
-      const percentage =
-        Math.round(
-          (completed /
-            checks.length) *
-            100
+      if (portfolioProjectsError) {
+        console.error(
+          "Dashboard portfolio projects loading error:",
+          portfolioProjectsError
         );
+      }
+
+      const completeness =
+        calculateProfileCompleteness({
+          ...profile,
+          portfolio_project_exists:
+            (portfolioProjects?.length ?? 0) > 0,
+        });
+
+      const missingLabels: Record<string, string> = {
+        fullName: "Full Name",
+        headline: "Professional Headline",
+        bio: "Professional Bio",
+        category: "Category",
+        photo: "Profile Picture",
+        cv: "CV",
+        portfolio: "Portfolio",
+        skills: "Skills",
+        hourlyRate: "Hourly Rate",
+        experience: "Years of Experience",
+      };
 
       setProfileCompletion(
-        percentage
+        completeness.percentage
       );
 
       setMissingItems(
-        missing
+        completeness.missing.map(
+          (item) =>
+            missingLabels[item] ?? item
+        )
       );
     };
 
@@ -430,8 +296,9 @@ export default function DashboardPage() {
           userRole
         );
 
-        calculateProfileCompletion(
-          profile
+        await calculateProfileCompletion(
+          profile,
+          user.id
         );
 
         // ============================================

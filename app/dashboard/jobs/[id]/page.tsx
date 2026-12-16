@@ -19,7 +19,9 @@ type Job = {
   featured?: boolean;
   urgent?: boolean;
   high_paying?: boolean;
-  applications?: { id: string }[];
+  is_demo?: boolean;
+  demo_expires_at?: string | null;
+  application_count?: number;
 };
 
 const blockedContactPattern =
@@ -84,20 +86,49 @@ export default function JobDetailsPage() {
       setIsAdmin(profile?.is_admin || false);
     }
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("jobs")
-      .select(
-        `
-        *,
-        applications (
-          id
-        )
-      `
-      )
+      .select("*")
       .eq("id", id)
       .single();
 
-    setJob(data as Job);
+    if (error || !data) {
+      console.error("Job loading error:", error);
+      setJob(null);
+      setLoading(false);
+      return;
+    }
+
+    // Demo jobs remain available until their configured expiry date.
+    if (
+      data.is_demo === true &&
+      (!data.demo_expires_at ||
+        new Date(data.demo_expires_at).getTime() <= Date.now())
+    ) {
+      setJob(null);
+      setLoading(false);
+      return;
+    }
+
+    // Use aggregate applicant totals, consistent with the marketplace.
+    const { data: countRows, error: countError } = await supabase.rpc(
+      "get_job_application_counts",
+      { p_job_ids: [data.id] }
+    );
+
+    if (countError) {
+      console.error("Applicant count loading error:", countError);
+    }
+
+    const countRow = countRows?.find(
+      (row: { job_id: string; application_count: number | string }) =>
+        row.job_id === data.id
+    );
+
+    setJob({
+      ...(data as Job),
+      application_count: Number(countRow?.application_count ?? 0) || 0,
+    });
     setLoading(false);
   };
 
@@ -211,6 +242,9 @@ export default function JobDetailsPage() {
       cover_message: proposal,
       proposed_budget: Number(price),
       status: "pending",
+      // Keep application type aligned with its parent job so the
+      // aggregate count RPC counts demo and genuine applications correctly.
+      is_demo: job?.is_demo === true,
     });
 
     if (error) {
@@ -223,7 +257,7 @@ export default function JobDetailsPage() {
     setProposal("");
     setPrice("");
     setSubmitting(false);
-    loadJob();
+    await loadJob();
   };
 
   if (loading) return <LoadingSkeleton />;
@@ -264,6 +298,10 @@ export default function JobDetailsPage() {
           {job.high_paying && (
             <span className="top-rated-badge">💎 High Paying</span>
           )}
+
+          {isAdmin && job.is_demo === true && (
+            <span className="marketplace-badge">Demo Listing (Admin)</span>
+          )}
         </div>
 
         <h1>{job.title || "Untitled Job"}</h1>
@@ -288,7 +326,7 @@ export default function JobDetailsPage() {
             <p>
               👥 <strong>Applicants</strong>
               <br />
-              {job.applications?.length || 0}
+              {job.application_count ?? 0}
             </p>
 
             <p>

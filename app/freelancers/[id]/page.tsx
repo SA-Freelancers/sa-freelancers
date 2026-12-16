@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { supabase } from "@/app/lib/supabase";
+import { calculateProfileCompleteness } from "@/app/lib/profileCompleteness";
 
 type Profile = {
   id: string;
@@ -465,51 +466,29 @@ export default function FreelancerPublicProfilePage() {
       : "No ratings";
 
   /*
-   * Profile completion.
-   *
-   * IMPORTANT:
-   * These 10 requirements match the freelancer
-   * Profile Completion card and Dashboard.
+   * Use the shared profile-completeness helper so the public profile,
+   * dashboard and reminder system apply exactly the same 10 requirements.
+   * A portfolio URL OR at least one saved portfolio project completes
+   * the portfolio requirement.
    */
-  const profileCompletionChecks = [
-    !!profile.full_name?.trim(),
+  const profileCompleteness = calculateProfileCompleteness({
+    full_name: profile.full_name,
+    headline: profile.headline,
+    bio: profile.bio,
+    category: profile.category,
+    avatar_url: profile.avatar_url,
+    cv_url: profile.cv_url,
+    portfolio_url: profile.portfolio_url,
+    portfolio_project_exists: portfolioProjects.length > 0,
+    skills: profile.skills,
+    hourly_rate: profile.hourly_rate,
+    years_experience: profile.years_experience,
+  });
 
-    !!profile.headline?.trim(),
+  const profileCompletionPercentage =
+    profileCompleteness.percentage;
 
-    !!profile.bio?.trim(),
-
-    !!profile.category?.trim(),
-
-    !!profile.avatar_url?.trim(),
-
-    !!profile.cv_url?.trim(),
-
-    !!profile.portfolio_url?.trim(),
-
-    Array.isArray(profile.skills) &&
-      profile.skills.length > 0,
-
-    typeof profile.hourly_rate === "number" &&
-      Number.isFinite(profile.hourly_rate) &&
-      profile.hourly_rate > 0,
-
-    typeof profile.years_experience === "number" &&
-      Number.isFinite(profile.years_experience) &&
-      profile.years_experience >= 0,
-  ];
-
-  const profileCompletionPercentage = Math.round(
-    (profileCompletionChecks.filter(Boolean).length /
-      profileCompletionChecks.length) *
-      100
-  );
-
-  const profileStrength =
-    profileCompletionPercentage === 100
-      ? "Excellent"
-      : profileCompletionPercentage >= 70
-      ? "Good"
-      : "Needs Improvement";
+  const profileStrength = profileCompleteness.strength;
 
   /*
    * Make sure skills is ALWAYS an array.
@@ -849,8 +828,8 @@ export default function FreelancerPublicProfilePage() {
 
                 <p>
                   {averageRating === "No ratings"
-                    ? "No ratings"
-                    : `${averageRating} / 5`}
+                    ? "No ratings yet"
+                    : `${averageRating} / 5 (${reviews.length} ${reviews.length === 1 ? "review" : "reviews"})`}
                 </p>
               </div>
 
@@ -1110,8 +1089,7 @@ export default function FreelancerPublicProfilePage() {
             {portfolioProjects.length ===
             0 ? (
               <p>
-                No portfolio projects uploaded
-                yet.
+                This freelancer has not added any portfolio projects yet.
               </p>
             ) : (
               <div

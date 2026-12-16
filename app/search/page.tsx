@@ -31,9 +31,10 @@ type Job = {
   featured?: boolean;
   urgent?: boolean;
   high_paying?: boolean;
-  applications?: {
-    id: string;
-  }[];
+  status?: "open" | "closed" | "expired";
+  is_demo?: boolean;
+  demo_expires_at?: string | null;
+  application_count: number;
 };
 
 
@@ -206,55 +207,89 @@ export default function SearchPage() {
      LOAD JOBS
      ========================================================= */
 
-  const loadJobs =
-    async () => {
+  const loadJobs = async () => {
+    const now = Date.now();
 
-      const {
-        data,
-        error,
-      } =
-        await supabase
-          .from(
-            "jobs"
-          )
-          .select(`
-            *,
-            applications (
-              id
-            )
-          `)
-          .order(
-            "created_at",
-            {
-              ascending:
-                false,
-            }
-          );
+    const thirtyDaysAgo = new Date(
+      now - 30 * 24 * 60 * 60 * 1000
+    ).toISOString();
 
+    // Load open jobs first. Demo and genuine jobs have different expiry rules.
+    const { data, error } = await supabase
+      .from("jobs")
+      .select("*")
+      .eq("status", "open")
+      .order("created_at", { ascending: false });
 
-      if (error) {
+    if (error) {
+      console.error("Job loading error:", error);
+      setMessage("Unable to load jobs. Please refresh and try again.");
+      setJobs([]);
+      return;
+    }
 
-        console.error(
-          "Job loading error:",
-          error
+    const availableJobs = (data || []).filter((job) => {
+      if (job.is_demo === true) {
+        // Demo jobs are visible only until their configured expiry date.
+        return (
+          !!job.demo_expires_at &&
+          new Date(job.demo_expires_at).getTime() > now
         );
-
-        setJobs([]);
-
-        return;
-
       }
 
-
-      setJobs(
-        (
-          data as Job[]
-        ) ||
-          []
+      // Genuine jobs remain visible for 30 days after creation.
+      return (
+        !!job.created_at &&
+        job.created_at >= thirtyDaysAgo
       );
+    }) as Omit<Job, "application_count">[];
 
-    };
+    if (availableJobs.length === 0) {
+      setJobs([]);
+      return;
+    }
 
+    const jobIds = availableJobs.map((job) => job.id);
+
+    // Return aggregate counts only; do not expose application records.
+    const { data: countRows, error: countError } = await supabase.rpc(
+      "get_job_application_counts",
+      { p_job_ids: jobIds }
+    );
+
+    if (countError) {
+      console.error("Applicant count loading error:", countError);
+      setMessage(
+        "Jobs loaded, but applicant counts could not be retrieved. Please refresh."
+      );
+      setJobs(
+        availableJobs.map((job) => ({
+          ...job,
+          application_count: 0,
+        }))
+      );
+      return;
+    }
+
+    const countsByJobId = new Map<string, number>(
+      (countRows || []).map(
+        (row: {
+          job_id: string;
+          application_count: number | string;
+        }) => [
+          row.job_id,
+          Number(row.application_count) || 0,
+        ]
+      )
+    );
+
+    setJobs(
+      availableJobs.map((job) => ({
+        ...job,
+        application_count: countsByJobId.get(job.id) || 0,
+      }))
+    );
+  };
 
   /* =========================================================
      SAVE JOB
@@ -1017,11 +1052,7 @@ export default function SearchPage() {
 
                       <span>
 
-                        {
-                          job.applications
-                            ?.length ||
-                          0
-                        }
+{job.application_count}
 
                       </span>
 

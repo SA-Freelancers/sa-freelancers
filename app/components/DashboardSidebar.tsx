@@ -260,6 +260,14 @@ const adminLinks:
     icon:
       "📊",
   },
+  {
+    href:
+      "/dashboard/admin/acquisition",
+    label:
+      "Client Acquisition Centre",
+    icon:
+      "🎯",
+  },
 ];
 
 // ==================================================
