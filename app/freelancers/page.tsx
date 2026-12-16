@@ -480,46 +480,22 @@ export default function FreelancersPage() {
               >
 
                 {/* PROFILE HEADER */}
-
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                    alignItems: "center",
-                  }}
-                >
+                <div className="marketplace-profile-header">
                   {item.avatar_url ? (
                     <img
                       src={item.avatar_url}
                       alt={item.full_name || "Freelancer"}
-                      className="profile-avatar"
-                      style={{
-                        width: 58,
-                        height: 58,
-                        objectFit: "cover",
-                      }}
+                      className="profile-avatar marketplace-profile-avatar"
                     />
                   ) : (
-                    <div className="profile-avatar-placeholder">
+                    <div className="profile-avatar-placeholder marketplace-profile-avatar">
                       {getInitials(item)}
                     </div>
                   )}
 
-                  <div>
-                    <h3
-                      style={{
-                        margin: 0,
-                        minHeight: "auto",
-                      }}
-                    >
-                      {item.full_name || "Freelancer"}
-                    </h3>
-
-                    <p
-                      style={{
-                        margin: 0,
-                      }}
-                    >
+                  <div className="marketplace-profile-copy">
+                    <h3>{item.full_name || "Freelancer"}</h3>
+                    <p className="marketplace-profile-headline">
                       {item.headline ||
                         item.category ||
                         "Professional Freelancer"}
@@ -529,15 +505,7 @@ export default function FreelancersPage() {
 
                 {/* BADGES */}
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 8,
-                    flexWrap: "wrap",
-                    marginTop: 12,
-                    marginBottom: 12,
-                  }}
-                >
+                <div className="marketplace-profile-badges">
                   {item.top_rated && (
                     <span className="top-rated-badge">
                       ⭐ Top Rated
@@ -599,14 +567,7 @@ export default function FreelancersPage() {
 
                 </div>
 
-                <p
-                  style={{
-                    color: "#64748b",
-                    fontSize: ".9rem",
-                    marginTop: 10,
-                    marginBottom: 16,
-                  }}
-                >
+                <p className="marketplace-experience">
                   {item.experience_years != null
                     ? `${item.experience_years} year${
                         item.experience_years === 1 ? "" : "s"
