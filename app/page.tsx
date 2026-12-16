@@ -16,6 +16,7 @@ import TrendingCategories from "@/app/components/TrendingCategories";
 import {
   supabase,
 } from "@/app/lib/supabase";
+import HomeCinematicBackground from "@/app/components/HomeCinematicBackground";
 
 
 /* =========================================================
@@ -932,6 +933,7 @@ export default function HomePage() {
       ================================================== */}
 
       <section className="home-live-hero">
+        <HomeCinematicBackground />
 
 
         <div

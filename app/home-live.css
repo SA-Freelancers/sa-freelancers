@@ -968,3 +968,181 @@ and (max-height: 850px) {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   FREELANCE HUB SA — CINEMATIC HOMEPAGE BACKGROUND
+   ========================================================= */
+
+.home-cinematic-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #071629;
+}
+
+.home-cinematic-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  filter: brightness(1.15) saturate(1.12);
+}
+
+.home-cinematic-current {
+  opacity: 0.72;
+}
+
+.home-cinematic-entering {
+  animation: home-video-enter 2.2s ease-in-out both;
+}
+
+.home-cinematic-leaving {
+  animation: home-video-leave 2.2s ease-in-out both;
+}
+
+@keyframes home-video-enter {
+  from { opacity: 0; }
+  to { opacity: 0.72; }
+}
+
+@keyframes home-video-leave {
+  from { opacity: 0.72; }
+  to { opacity: 0; }
+}
+
+.home-cinematic-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(3, 15, 29, 0.82) 0%,
+      rgba(5, 20, 43, 0.60) 48%,
+      rgba(5, 22, 48, 0.30) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(4, 15, 34, 0.35),
+      transparent 65%
+    );
+}
+
+.home-cinematic-preloader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-cinematic-category {
+  position: absolute;
+  z-index: 5;
+  right: 30px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  background: rgba(5, 17, 35, 0.68);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  pointer-events: auto;
+}
+
+.home-cinematic-pulse {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+  animation: home-category-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes home-category-pulse {
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.home-cinematic-label {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  animation: home-category-enter 0.65s ease both;
+}
+
+@keyframes home-category-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.home-cinematic-pause {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.home-cinematic-pause:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.home-live-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 700px) {
+  .home-cinematic-video {
+    filter: brightness(1.12) saturate(1.08);
+  }
+
+  .home-cinematic-overlay {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(3, 15, 29, 0.72),
+        rgba(5, 20, 43, 0.55)
+      );
+  }
+
+  .home-cinematic-category {
+    right: 12px;
+    bottom: 12px;
+    gap: 7px;
+    padding: 7px 9px;
+  }
+
+  .home-cinematic-label {
+    font-size: 9px;
+  }
+
+  .home-cinematic-pause {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-cinematic-entering,
+  .home-cinematic-leaving,
+  .home-cinematic-label,
+  .home-cinematic-pulse {
+    animation: none !important;
+  }
+
+  .home-cinematic-entering { opacity: 0.72; }
+  .home-cinematic-leaving { opacity: 0; }
+}
