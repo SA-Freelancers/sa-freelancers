@@ -95,6 +95,7 @@ export default function Footer() {
             <Link href="/search">Marketplace</Link>
             <Link href="/dashboard">Dashboard</Link>
             <Link href="/dashboard/jobs">Jobs</Link>
+            <Link href="/community">Community</Link>
           </div>
 
           <div>

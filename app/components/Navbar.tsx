@@ -774,6 +774,19 @@ export default function Navbar() {
             Support
           </Link>
 
+          {/* COMMUNITY - AVAILABLE TO ALL VISITORS AND ACCOUNT TYPES */}
+          <Link
+            href="/community"
+            onClick={closeMenu}
+            className={`navbar-link ${
+              pathname.startsWith("/community")
+                ? "active"
+                : ""
+            }`}
+          >
+            Community
+          </Link>
+
           {/* FREELANCER NAVIGATION */}
 
           {authReady &&
@@ -1053,6 +1066,15 @@ export default function Navbar() {
                       />
                     </>
                   )}
+
+                  {/* COMMUNITY */}
+
+                  <Link
+                    href="/community"
+                    onClick={closeMenu}
+                  >
+                    Community
+                  </Link>
 
                   {/* NORMAL DASHBOARD */}
 

@@ -38,6 +38,14 @@ const clientLinks:
   },
   {
     href:
+      "/community",
+    label:
+      "Community",
+    icon:
+      "🌐",
+  },
+  {
+    href:
       "/freelancers",
     label:
       "Browse Freelancers",
@@ -99,6 +107,14 @@ const freelancerLinks:
       "Overview",
     icon:
       "📊",
+  },
+  {
+    href:
+      "/community",
+    label:
+      "Community",
+    icon:
+      "🌐",
   },
   {
     href:
