@@ -120,6 +120,27 @@ type EmailHistoryResult = {
   error?: string;
 };
 
+type InboxEmail = {
+  uid: number | null;
+  subject: string;
+  fromName: string;
+  fromEmail: string;
+  to: string[];
+  date: string | null;
+  text: string;
+  preview: string;
+  isRead: boolean;
+};
+
+type InboxResult = {
+  success?: boolean;
+  mailbox?: string;
+  totalMessages?: number;
+  returned?: number;
+  emails?: InboxEmail[];
+  error?: string;
+};
+
 // ==================================================
 // PAGE
 // ==================================================
@@ -249,6 +270,18 @@ export default function AdminEmailPage() {
 
   const searchRequestRef =
     useRef(0);
+
+  // ==================================================
+  // SUPPORT INBOX
+  // ==================================================
+
+  const [inboxEmails, setInboxEmails] = useState<InboxEmail[]>([]);
+  const [inboxLoading, setInboxLoading] = useState(false);
+  const [inboxError, setInboxError] = useState("");
+  const [inboxMailbox, setInboxMailbox] = useState("");
+  const [inboxTotal, setInboxTotal] = useState(0);
+  const [selectedInboxEmail, setSelectedInboxEmail] =
+    useState<InboxEmail | null>(null);
 
   // ==================================================
   // RECIPIENT SEARCH
@@ -1038,6 +1071,64 @@ export default function AdminEmailPage() {
   }
 
   // ==================================================
+  // LOAD SUPPORT INBOX
+  // ==================================================
+
+  const loadSupportInbox = useCallback(async () => {
+    setInboxLoading(true);
+    setInboxError("");
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        setInboxError("Please login again.");
+        return;
+      }
+
+      const response = await fetch("/api/admin/email-inbox?limit=30", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+        cache: "no-store",
+      });
+
+      const text = await response.text();
+      let result: InboxResult = {};
+
+      try {
+        result = text ? JSON.parse(text) : {};
+      } catch {
+        setInboxError(
+          `The server returned an invalid response (${response.status}).`,
+        );
+        return;
+      }
+
+      if (!response.ok || !result.success) {
+        setInboxError(result.error || "Unable to load support inbox.");
+        setInboxEmails([]);
+        return;
+      }
+
+      setInboxEmails(result.emails || []);
+      setInboxMailbox(result.mailbox || "");
+      setInboxTotal(result.totalMessages || 0);
+    } catch (loadError) {
+      console.error("Admin support inbox error:", loadError);
+      setInboxError("Unable to connect to the support mailbox.");
+    } finally {
+      setInboxLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSupportInbox();
+  }, [loadSupportInbox]);
+
+  // ==================================================
   // UI
   // ==================================================
 
@@ -1109,6 +1200,168 @@ export default function AdminEmailPage() {
           }
         >
           ✓ {success}
+        </div>
+      )}
+
+      {/* ==================================================
+          SUPPORT INBOX
+      ================================================== */}
+
+      <section style={inboxSection}>
+        <div style={historyHeader}>
+          <div>
+            <p style={eyebrow}>CUSTOMER SUPPORT</p>
+            <h2 style={{ margin: "4px 0 6px" }}>Support Inbox</h2>
+            <p style={{ margin: 0, opacity: 0.65, fontSize: 14 }}>
+              Incoming messages received by {inboxMailbox || "support@freelancehubsa.co.za"}.
+              {inboxTotal > 0 ? ` ${inboxTotal} message(s) in the mailbox.` : ""}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadSupportInbox()}
+            disabled={inboxLoading}
+            style={{ ...refreshButton, opacity: inboxLoading ? 0.6 : 1 }}
+          >
+            {inboxLoading ? "Checking mailbox..." : "Refresh Inbox"}
+          </button>
+        </div>
+
+        {inboxError && <div style={errorBox}>{inboxError}</div>}
+
+        <div style={historyCard}>
+          {inboxLoading && inboxEmails.length === 0 ? (
+            <div style={historyEmpty}>Connecting to support mailbox...</div>
+          ) : inboxEmails.length === 0 ? (
+            <div style={historyEmpty}>
+              {inboxError
+                ? "Inbox could not be loaded. Check the connection details and try again."
+                : "No incoming emails found. Select Refresh Inbox to check again."}
+            </div>
+          ) : (
+            <div style={tableWrapper}>
+              <table style={historyTable}>
+                <thead>
+                  <tr>
+                    <th style={tableHeader}>Sender</th>
+                    <th style={tableHeader}>Subject</th>
+                    <th style={tableHeader}>Received</th>
+                    <th style={tableHeader}>Status</th>
+                    <th style={tableHeader}>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inboxEmails.map((email, index) => (
+                    <tr key={`${email.uid ?? "email"}-${index}`}>
+                      <td style={tableCell}>
+                        <strong>{email.fromName || "Unknown sender"}</strong>
+                        <div style={tableSubtext}>{email.fromEmail || "Unknown address"}</div>
+                      </td>
+                      <td style={tableCell}>
+                        <div style={subjectCell}>{email.subject}</div>
+                        <div style={tableSubtext}>{email.preview || "No text preview"}</div>
+                      </td>
+                      <td style={tableCell}>{formatDate(email.date)}</td>
+                      <td style={tableCell}>
+                        <span style={getStatusStyle(email.isRead ? "delivered" : "sent")}>
+                          {email.isRead ? "Read" : "Unread"}
+                        </span>
+                      </td>
+                      <td style={tableCell}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedInboxEmail(email)}
+                          style={viewButton}
+                        >
+                          Read email
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {selectedInboxEmail && (
+        <div
+          style={modalOverlay}
+          onClick={() => setSelectedInboxEmail(null)}
+        >
+          <div
+            style={modalCard}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div style={modalHeader}>
+              <div>
+                <p style={eyebrow}>INCOMING CUSTOMER EMAIL</p>
+                <h2 style={{ margin: "4px 0 0" }}>
+                  {selectedInboxEmail.subject}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedInboxEmail(null)}
+                style={modalClose}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={detailGrid}>
+              <DetailItem
+                label="From"
+                value={`${selectedInboxEmail.fromName ? `${selectedInboxEmail.fromName} ` : ""}<${selectedInboxEmail.fromEmail}>`}
+              />
+              <DetailItem
+                label="Received"
+                value={formatDate(selectedInboxEmail.date)}
+              />
+              <DetailItem
+                label="To"
+                value={selectedInboxEmail.to.join(", ") || inboxMailbox || "Support"}
+              />
+            </div>
+
+            <div style={messagePanel}>
+              <span style={smallLabel}>MESSAGE</span>
+              <div style={messageText}>
+                {selectedInboxEmail.text || "This email has no plain-text body."}
+              </div>
+            </div>
+
+            <div style={actionRow}>
+              <button
+                type="button"
+                style={sendButton}
+                onClick={() => {
+                  setRecipientUserId("");
+                  setRecipientName(selectedInboxEmail.fromName);
+                  setRecipientEmail(selectedInboxEmail.fromEmail);
+                  setRecipientSearch(selectedInboxEmail.fromEmail);
+                  setSenderType("support");
+                  setSubject(
+                    selectedInboxEmail.subject.toLowerCase().startsWith("re:")
+                      ? selectedInboxEmail.subject
+                      : `Re: ${selectedInboxEmail.subject}`,
+                  );
+                  setMessage("");
+                  setSelectedInboxEmail(null);
+                  setSuccess("Recipient and subject copied into the email form. Select a registered user to send using the existing email workflow.");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                Prepare reply
+              </button>
+            </div>
+            <p style={helpText}>
+              Prepare reply fills in the sender and subject. The current send form
+              is designed for registered platform users; direct external-address
+              replies will be added through the secure SMTP reply endpoint.
+            </p>
+          </div>
         </div>
       )}
 
@@ -2637,6 +2890,8 @@ const notice = {
 // ==================================================
 // HISTORY STYLES
 // ==================================================
+
+const inboxSection = { marginTop: 28, marginBottom: 30 };
 
 const historySection = {
   marginTop: 30,
