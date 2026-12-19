@@ -1,9 +1,9 @@
-
 import test from "node:test";
 import assert from "node:assert/strict";
 
-// @ts-ignore Node.js requires the .ts extension for this runtime import.
-import { ACQUISITION_CATEGORIES, hasBuyerIntent, hasTenderReference } from "../app/lib/acquisition/discovery.ts";
+// @ts-ignore Suppress TS5097: Node.js test runner uses the TypeScript source file.
+import { ACQUISITION_CATEGORIES, extractTenderReference, hasBuyerIntent, hasTenderReference } from "../app/lib/acquisition/discovery.ts";
+
 // Infer the category type directly from the production categories.
 type AcquisitionCategory = (typeof ACQUISITION_CATEGORIES)[number];
 
@@ -14,7 +14,6 @@ const category = (key: string): AcquisitionCategory => {
   );
 
   assert.ok(result, `Missing acquisition category: ${key}`);
-
   return result;
 };
 
@@ -156,6 +155,16 @@ const tenderReferenceCases = [
     expected: true,
   },
   {
+    name: "Recognise an LTA tender reference",
+    text: "BID NUMBER: LTA002-26/27",
+    expected: true,
+  },
+  {
+    name: "Recognise an NRA request for tender reference",
+    text: "REQUEST FOR TENDER [RFT] No: NRA 2026/0784",
+    expected: true,
+  },
+  {
     name: "Reject a tender notice without a reference",
     text: "Open tender for website development and graphic design services.",
     expected: false,
@@ -176,3 +185,54 @@ for (const item of tenderReferenceCases) {
     );
   });
 }
+
+// ======================================================
+// TENDER REFERENCE EXTRACTION AND NORMALISATION TESTS
+// ======================================================
+
+const tenderExtractionCases = [
+  {
+    name: "Extract and normalise the LTA tender reference",
+    text: "BID NUMBER: LTA002-26/27",
+    expected: "LTA0022627",
+  },
+  {
+    name: "Extract the NRA reference from a request for tender title",
+    text: "REQUEST FOR TENDER [RFT] No: NRA 2026/0784",
+    expected: "NRA20260784",
+  },
+  {
+    name: "Extract and normalise an RFQ reference",
+    text: "RFQ 123/2026",
+    expected: "1232026",
+  },
+  {
+    name: "Extract and normalise an SCM reference",
+    text: "Reference: SCM/2026/027",
+    expected: "SCM2026027",
+  },
+  {
+    name: "Extract and normalise an RFP reference",
+    text: "RFP: ABC-2026-001",
+    expected: "ABC2026001",
+  },
+];
+
+for (const item of tenderExtractionCases) {
+  test(item.name, () => {
+    assert.equal(
+      extractTenderReference(item.text),
+      item.expected,
+      `Unexpected extracted reference for: ${item.text}`
+    );
+  });
+}
+
+test("Return null when no tender reference exists", () => {
+  assert.equal(
+    extractTenderReference(
+      "Open tender for website development and graphic design services."
+    ),
+    null
+  );
+});

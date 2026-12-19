@@ -173,11 +173,37 @@ function findTenderCategory(text: string): AcquisitionCategory | null {
 }
 
 const TENDER_INTENT_PATTERN = /\b(tender|RFQ|RFP|request for quotation|request for proposal|invitation to bid|bid number|quotation number|procurement)\b/i;
-const TENDER_REFERENCE_PATTERN =
-  /\b(?:tender\s*(?:no\.?|number)|bid\s*(?:no\.?|number)|RFQ|RFP|RFI|quotation\s*(?:no\.?|number)|reference\s*(?:no\.?|number)?|ref\.?)\s*[:#-]?\s*[A-Z0-9][A-Z0-9/-]{2,}\b/i;
+const TENDER_REFERENCE_PATTERNS = [
+  // Examples: BID NUMBER: LTA002-26/27
+  //           REQUEST FOR TENDER [RFT] No: NRA 2026/0784
+  /\b(?:request\s+for\s+tender(?:\s*\[RFT\])?|RFT|tender|bid)\s*(?:no\.?|number|#)\s*[:#-]?\s*([A-Z][A-Z0-9]*\s+\d{2,}[/-][A-Z0-9][A-Z0-9/-]*|[A-Z0-9][A-Z0-9./-]{2,})/i,
+
+  // Examples: RFQ 123/2026, RFP: ABC-2026-001
+  /\b(?:RFQ|RFP|RFI)\s*(?:no\.?|number|#)?\s*[:#-]?\s*([A-Z0-9][A-Z0-9./-]{2,})/i,
+
+  // Examples: Reference: SCM/2026/027
+  /\b(?:reference\s*(?:no\.?|number)?|ref\.?)\s*[:#-]?\s*([A-Z0-9][A-Z0-9./-]{2,})/i,
+
+  // Examples: Quotation No: ABC-2026-001
+  /\bquotation\s*(?:no\.?|number)\s*[:#-]?\s*([A-Z0-9][A-Z0-9./-]{2,})/i,
+];
+
+export function extractTenderReference(text: string): string | null {
+  for (const pattern of TENDER_REFERENCE_PATTERNS) {
+    const match = text.match(pattern);
+
+    if (match?.[1]) {
+      // Normalise punctuation and spacing so different URL/document
+      // representations of the same reference can be compared.
+      return match[1].replace(/[^A-Z0-9]/gi, "").toUpperCase();
+    }
+  }
+
+  return null;
+}
 
 export function hasTenderReference(text: string): boolean {
-  return TENDER_REFERENCE_PATTERN.test(text);
+  return extractTenderReference(text) !== null;
 }
 const OFFICIAL_TENDER_HOST = "etenders.gov.za";
 
@@ -612,24 +638,122 @@ export async function discoverSouthAfricanProspects(
 
     result.qualifiedSignals = uniqueCandidates.filter((candidate) => candidate.stream === "business").length;
     result.tenderQualifiedSignals = uniqueCandidates.filter((candidate) => candidate.stream === "tender").length;
+const urls = uniqueCandidates.map((candidate) => candidate.url);
 
-    const urls = uniqueCandidates.map((candidate) => candidate.url);
-    const existingUrls = new Set<string>();
-    for (let offset = 0; offset < urls.length; offset += 50) {
-      const slice = urls.slice(offset, offset + 50);
-      if (!slice.length) continue;
-      const { data, error } = await admin
-        .from("prospect_leads")
-        .select("source_url")
-        .in("source_url", slice);
-      if (error) throw new Error(`Could not check existing leads: ${error.message}`);
-      for (const row of data || []) {
-        if (row.source_url) existingUrls.add(row.source_url);
-      }
+// ------------------------------------------------------
+// EXISTING SOURCE URL DEDUPLICATION
+// ------------------------------------------------------
+
+const existingUrls = new Set<string>();
+
+for (let offset = 0; offset < urls.length; offset += 50) {
+  const slice = urls.slice(offset, offset + 50);
+
+  if (!slice.length) continue;
+
+  const { data, error } = await admin
+    .from("prospect_leads")
+    .select("source_url")
+    .in("source_url", slice);
+
+  if (error) {
+    throw new Error(`Could not check existing leads: ${error.message}`);
+  }
+
+  for (const row of data || []) {
+    if (row.source_url) {
+      existingUrls.add(row.source_url);
     }
+  }
+}
 
-    const inserts = uniqueCandidates
-      .filter((candidate) => !existingUrls.has(candidate.url))
+// ------------------------------------------------------
+// EXISTING TENDER REFERENCE DEDUPLICATION
+// ------------------------------------------------------
+
+const existingTenderKeys = new Set<string>();
+
+const tenderPageSize = 1000;
+let tenderOffset = 0;
+
+while (true) {
+  const { data, error } = await admin
+    .from("prospect_leads")
+    .select("company_name, service_needed, lead_summary, notes")
+    .ilike("service_needed", "Tender / RFQ%")
+    .range(tenderOffset, tenderOffset + tenderPageSize - 1);
+
+  if (error) {
+    throw new Error(
+      `Could not check existing tender references: ${error.message}`
+    );
+  }
+
+  const rows = data || [];
+
+  for (const row of rows) {
+    const reference =
+      extractTenderReference(row.company_name || "") ??
+      extractTenderReference(row.lead_summary || "") ??
+      extractTenderReference(row.notes || "");
+
+    if (!reference || !row.service_needed) continue;
+
+    const serviceLabel = row.service_needed
+      .replace(/^Tender\s*\/\s*RFQ\s*[-—–ΓÇö]+\s*/i, "")
+      .trim()
+      .toLowerCase();
+
+    if (!serviceLabel) continue;
+
+    existingTenderKeys.add(`${reference}|${serviceLabel}`);
+  }
+
+  if (rows.length < tenderPageSize) break;
+
+  tenderOffset += tenderPageSize;
+}
+
+// ------------------------------------------------------
+// IN-RUN AND DATABASE DUPLICATE FILTERING
+// ------------------------------------------------------
+
+const seenTenderKeys = new Set(existingTenderKeys);
+
+const filteredCandidates = uniqueCandidates.filter((candidate) => {
+  // Preserve existing exact URL duplicate protection.
+  if (existingUrls.has(candidate.url)) {
+    return false;
+  }
+
+  // Business prospects continue using the existing URL logic.
+  if (candidate.stream !== "tender") {
+    return true;
+  }
+
+  const reference =
+    extractTenderReference(candidate.item.title || "") ??
+    extractTenderReference(candidate.summary);
+
+  // If no reference can be extracted, retain the candidate for
+  // manual review rather than risk discarding a valid opportunity.
+  if (!reference) {
+    return true;
+  }
+
+  const key = `${reference}|${candidate.category.label.trim().toLowerCase()}`;
+
+  // Skip a matching reference and category, including duplicates
+  // discovered earlier in this same run.
+  if (seenTenderKeys.has(key)) {
+    return false;
+  }
+
+  seenTenderKeys.add(key);
+
+  return true;
+});
+    const inserts = filteredCandidates
       .map((candidate) => ({
         company_name: cleanTitle(candidate.item.title || ""),
         contact_name: null,
