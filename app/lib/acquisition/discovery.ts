@@ -1,7 +1,7 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+﻿import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Freelance Hub SA — South African prospect discovery
+ * Freelance Hub SA - South African prospect discovery
  * Provider: Exa | Storage: Supabase
  *
  * Search results are unverified prospects. Review the original source and
@@ -173,6 +173,12 @@ function findTenderCategory(text: string): AcquisitionCategory | null {
 }
 
 const TENDER_INTENT_PATTERN = /\b(tender|RFQ|RFP|request for quotation|request for proposal|invitation to bid|bid number|quotation number|procurement)\b/i;
+const TENDER_REFERENCE_PATTERN =
+  /\b(?:tender\s*(?:no\.?|number)|bid\s*(?:no\.?|number)|RFQ|RFP|RFI|quotation\s*(?:no\.?|number)|reference\s*(?:no\.?|number)?|ref\.?)\s*[:#-]?\s*[A-Z0-9][A-Z0-9/-]{2,}\b/i;
+
+export function hasTenderReference(text: string): boolean {
+  return TENDER_REFERENCE_PATTERN.test(text);
+}
 const OFFICIAL_TENDER_HOST = "etenders.gov.za";
 
 // High-confidence buyer signals. Generic "request a quote" is deliberately
@@ -201,8 +207,8 @@ const EDITORIAL_TITLE_PATTERN =
   /\b(guide|guides|insights|blog|blogs|tips|tutorial|tutorials|resources|news|trends|explained|what is)\b/i;
 
 const PROVIDER_TITLE_PATTERN =
-  /\b(services?|solutions?|portfolio|our work|case studies|about us|contact us|pricing|packages|agency|web development|web design|graphic design|digital marketing|copywriting|content writing|CAD drafting|mechanical draughting|virtual assistant|flyers|brochures|branding design)\b/i;
-
+  /\b(services?|solutions?|portfolio|our work|case studies|about us|contact us|pricing|packages|agency|hire us|book a consultation|view our work)\b/i;const PROVIDER_PROJECT_TITLE_PATTERN =
+  /\b(?:seeking|looking for|accepting)\s+(?:new\s+)?(?:website|web development|web design|graphic design|digital marketing|CAD|draughting|drafting|copywriting|content writing)\s+projects?\b/i;
 // Provider-oriented page copy and sales calls-to-action are not buyer evidence.
 const PROVIDER_COPY_PATTERN =
   /\b(we offer|we provide|we deliver|our services|our solutions|our team|our portfolio|view our work|book a (?:call|consultation)|schedule a (?:call|consultation)|get a quote|request a quote|contact us for|trusted (?:digital|web|design|marketing) agency|helping businesses grow|clients choose us|serving clients across)\b/i;
@@ -215,11 +221,9 @@ const PROVIDER_PROFILE_PATTERN =
   /\b(?:design|draughting|drafting|engineering|web design|graphic design|digital marketing)\s+(?:company|agency|studio|consultancy|firm)\b|\boutsourced\s+(?:mechanical\s+|electrical\s+|electronic\s+|mechatronic\s+)?(?:draughtsman|draughting|drafting|CAD|design)\s+services\b|\b(?:provides?|offers?)\s+(?:outsourced\s+)?(?:draughtsman|draughting|drafting|CAD|mechanical design)\s+services\b/i;
 
 const STRONG_BUYER_TITLE_PATTERN =
-  /\b(RFQ|RFP|RFI|tender|request for quotation|request for proposal|invitation to bid|invitation to tender|call for proposals|supplier enquiry|service provider wanted|seeking proposals|seeking|looking for|needed|required|looking to appoint|scope of work|terms of reference)\b/i;
-
-// Require an explicit buyer signal. Generic mentions of a service in an
+  /\b(RFQ|RFP|RFI|tender|request for quotation|request for proposal|invitation to bid|invitation to tender|call for proposals|supplier enquiry|service provider wanted|seeking proposals|looking to appoint|appointment of service providers|scope of work|terms of reference)\b/i;// Require an explicit buyer signal. Generic mentions of a service in an
 // article, agency landing page or provider profile are not sufficient.
-function hasBuyerIntent(category: AcquisitionCategory, title: string, summary: string): boolean {
+export function hasBuyerIntent(category: AcquisitionCategory, title: string, summary: string): boolean {
   const cleanTitle = title.trim();
   const text = `${cleanTitle} ${summary}`;
 
@@ -231,9 +235,11 @@ function hasBuyerIntent(category: AcquisitionCategory, title: string, summary: s
 
   // Do not let a service-provider title or sales-oriented page qualify because
   // its highlights happen to contain buyer-like phrases.
-  if (PROVIDER_TITLE_PATTERN.test(cleanTitle) && !titleHasStrongBuyerSignal) return false;
-  if (PROVIDER_COPY_PATTERN.test(summary) && !titleHasStrongBuyerSignal) return false;
-  if (PROVIDER_PROFILE_PATTERN.test(summary) && !titleHasStrongBuyerSignal) return false;
+  if (PROVIDER_PROJECT_TITLE_PATTERN.test(cleanTitle)) return false;
+
+if (PROVIDER_TITLE_PATTERN.test(cleanTitle) && !titleHasStrongBuyerSignal) return false;
+if (PROVIDER_COPY_PATTERN.test(summary) && !titleHasStrongBuyerSignal) return false;
+if (PROVIDER_PROFILE_PATTERN.test(summary) && !titleHasStrongBuyerSignal) return false;
 
   const categoryIndex = ACQUISITION_CATEGORIES.findIndex((item) => item.key === category.key);
   const categoryServicePattern = SERVICE_PATTERNS[categoryIndex];
@@ -291,9 +297,9 @@ function isRecruitmentUrl(value: string): boolean {
 
 function cleanTitle(value: string): string {
   return value
-    .replace(/\s*[|–—-]\s*(jobs?|careers?|vacancies|indeed|careerjet|remote jobs).*$/i, "")
+    .replace(/\s*[|ΓÇôΓÇö-]\s*(jobs?|careers?|vacancies|indeed|careerjet|remote jobs).*$/i, "")
     .trim()
-    .slice(0, 180) || "Potential business enquiry — verify organisation";
+    .slice(0, 180) || "Potential business enquiry ΓÇö verify organisation";
 }
 
 function hasSouthAfricanEvidence(title: string, summary: string, host: string): boolean {
@@ -339,7 +345,7 @@ function getSourceDocumentContext(value: string): string {
 }
 
 function extractTenderClosingDate(text: string): string | null {
-  const match = text.match(/\b(?:closing|submission|deadline|due)\s*(?:date)?\s*[:：-]?\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i);
+  const match = text.match(/\b(?:closing|submission|deadline|due)\s*(?:date)?\s*[:∩╝Ü-]?\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i);
   if (!match) return null;
   const parts = match[1].split(/[\/.-]/).map(Number);
   if (parts.length !== 3) return null;
@@ -381,7 +387,7 @@ async function searchExa(
 
   if (!response.ok) {
     const detail = (await response.text()).slice(0, 500);
-    throw new Error(`Exa returned ${response.status}${detail ? ` — ${detail}` : ""}`);
+    throw new Error(`Exa returned ${response.status}${detail ? ` ΓÇö ${detail}` : ""}`);
   }
 
   const payload = (await response.json()) as ExaResponse;
@@ -632,9 +638,9 @@ export async function discoverSouthAfricanProspects(
         source_url: candidate.url,
         source_platform: candidate.host,
         service_needed: candidate.stream === "tender"
-          ? `Tender / RFQ — ${candidate.category.label}`
+          ? `Tender / RFQ ΓÇö ${candidate.category.label}`
           : candidate.category.label,
-        location: "South Africa — verify from original source",
+        location: "South Africa ΓÇö verify from original source",
         country: "South Africa",
         lead_summary: candidate.stream === "tender"
           ? `${candidate.summary}\n\n` +
@@ -648,9 +654,9 @@ export async function discoverSouthAfricanProspects(
           `Provider: Exa. Stream: ${candidate.stream}. Category: ${candidate.category.key}. Source: ${candidate.host}. ` +
           `Exa relevance score: ${typeof candidate.item.score === "number" ? candidate.item.score.toFixed(3) : "not supplied"}. ` +
           (candidate.stream === "tender"
-            ? `Tender closing date detected: ${candidate.closingDate || "not detected — verify in official documents"}. ` +
+            ? `Tender closing date detected: ${candidate.closingDate || "not detected ΓÇö verify in official documents"}. ` +
               "Tender reference, CSD status, CIPC/company requirements, mandatory documents, briefing session and freelancer eligibility must be manually verified. "
-            : `Published date: ${candidate.item.publishedDate || "not supplied — verify manually"}. `) +
+            : `Published date: ${candidate.item.publishedDate || "not supplied ΓÇö verify manually"}. `) +
           "Status: Unverified candidate. Manual approval required.",
         status: "new",
         discovered_at: new Date().toISOString(),
@@ -665,7 +671,7 @@ export async function discoverSouthAfricanProspects(
         .select("id");
       if (error) throw new Error(`Could not save discovered prospects: ${error.message}`);
       result.leadsSaved = data?.length || 0;
-      result.tenderLeadsSaved = inserts.filter((row) => row.service_needed.startsWith("Tender / RFQ —")).length;
+      result.tenderLeadsSaved = inserts.filter((row) => row.service_needed.startsWith("Tender / RFQ ΓÇö")).length;
     }
 
     const finalStatus = result.errors.length ? "partial" : "completed";
