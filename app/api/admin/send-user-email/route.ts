@@ -1,3 +1,4 @@
+
 import {
   NextRequest,
   NextResponse,
@@ -62,12 +63,9 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Server configuration is incomplete.",
+          error: "Server configuration is incomplete.",
         },
-        {
-          status: 500,
-        }
+        { status: 500 }
       );
     }
 
@@ -80,36 +78,30 @@ export async function POST(
 
     if (
       !authorization ||
-      !authorization.startsWith(
-        "Bearer "
-      )
+      !authorization.startsWith("Bearer ")
     ) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Authentication required.",
+          error: "Authentication required.",
         },
-        {
-          status: 401,
-        }
+        { status: 401 }
       );
     }
 
     const accessToken =
       authorization.substring(7);
 
-    const admin =
-      createClient(
-        supabaseUrl,
-        serviceRoleKey,
-        {
-          auth: {
-            autoRefreshToken: false,
-            persistSession: false,
-          },
-        }
-      );
+    const admin = createClient(
+      supabaseUrl,
+      serviceRoleKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
+    );
 
     // ==================================================
     // VERIFY USER
@@ -118,10 +110,9 @@ export async function POST(
     const {
       data: userData,
       error: userError,
-    } =
-      await admin.auth.getUser(
-        accessToken
-      );
+    } = await admin.auth.getUser(
+      accessToken
+    );
 
     if (
       userError ||
@@ -130,12 +121,9 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Unable to verify your login session.",
+          error: "Unable to verify your login session.",
         },
-        {
-          status: 401,
-        }
+        { status: 401 }
       );
     }
 
@@ -169,17 +157,14 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Administrator access required.",
+          error: "Administrator access required.",
         },
-        {
-          status: 403,
-        }
+        { status: 403 }
       );
     }
 
     // ==================================================
-    // BODY
+    // REQUEST BODY
     // ==================================================
 
     let body: {
@@ -192,87 +177,61 @@ export async function POST(
     };
 
     try {
-      body =
-        await request.json();
+      body = await request.json();
     } catch {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Invalid request body.",
+          error: "Invalid request body.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
     const recipientUserId =
-      String(
-        body.recipientUserId || ""
-      ).trim();
+      String(body.recipientUserId || "").trim();
 
     const recipientEmail =
-      String(
-        body.recipientEmail || ""
-      )
+      String(body.recipientEmail || "")
         .trim()
         .toLowerCase();
 
     const recipientName =
-      String(
-        body.recipientName || ""
-      ).trim();
+      String(body.recipientName || "").trim();
 
     const senderType =
       body.senderType;
 
     const subject =
-      String(
-        body.subject || ""
-      ).trim();
+      String(body.subject || "").trim();
 
     const message =
-      String(
-        body.message || ""
-      ).trim();
+      String(body.message || "").trim();
 
     // ==================================================
     // VALIDATION
     // ==================================================
 
-    if (
-      !recipientEmail
-    ) {
+    if (!recipientEmail) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Recipient email is required.",
+          error: "Recipient email is required.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
     const emailRegex =
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (
-      !emailRegex.test(
-        recipientEmail
-      )
-    ) {
+    if (!emailRegex.test(recipientEmail)) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Recipient email is invalid.",
+          error: "Recipient email is invalid.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
@@ -283,12 +242,9 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Invalid sender address.",
+          error: "Invalid sender address.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
@@ -296,12 +252,9 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Subject is required.",
+          error: "Subject is required.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
@@ -309,42 +262,29 @@ export async function POST(
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Message is required.",
+          error: "Message is required.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
-    if (
-      subject.length > 200
-    ) {
+    if (subject.length > 200) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Subject is too long.",
+          error: "Subject is too long.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
-    if (
-      message.length > 20000
-    ) {
+    if (message.length > 20000) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Message is too long.",
+          error: "Message is too long.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
@@ -352,112 +292,209 @@ export async function POST(
       senderMap[senderType];
 
     // ==================================================
-    // EMAIL HTML
+    // ESCAPE EMAIL CONTENT
     // ==================================================
 
     const escapedMessage =
       message
-        .replaceAll(
-          "&",
-          "&amp;"
-        )
-        .replaceAll(
-          "<",
-          "&lt;"
-        )
-        .replaceAll(
-          ">",
-          "&gt;"
-        )
-        .replaceAll(
-          '"',
-          "&quot;"
-        )
-        .replaceAll(
-          "'",
-          "&#039;"
-        )
-        .replaceAll(
-          "\n",
-          "<br />"
-        );
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;")
+        .replaceAll("\n", "<br />");
 
     const escapedName =
       recipientName
-        .replaceAll(
-          "&",
-          "&amp;"
-        )
-        .replaceAll(
-          "<",
-          "&lt;"
-        )
-        .replaceAll(
-          ">",
-          "&gt;"
-        );
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
 
     const greeting =
       escapedName
         ? `Hi ${escapedName},`
         : "Hello,";
 
+    // ==================================================
+    // PROFESSIONAL EMAIL HTML
+    // ==================================================
+
     const html = `
-      <div
-        style="
-          font-family: Arial, Helvetica, sans-serif;
-          max-width: 680px;
-          margin: 0 auto;
-          padding: 24px;
-          color: #111827;
-          line-height: 1.6;
-        "
-      >
-        <h2
-          style="
-            color: #16a34a;
-            margin-bottom: 20px;
-          "
-        >
-          Freelance Hub SA
-        </h2>
+      <div style="
+        font-family: Arial, Helvetica, sans-serif;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 24px;
+        color: #334155;
+        line-height: 1.6;
+        background-color: #ffffff;
+      ">
 
-        <p>
-          ${greeting}
-        </p>
+        <p>${greeting}</p>
 
-        <div>
+        <div style="
+          font-size: 14px;
+          color: #334155;
+          line-height: 1.7;
+        ">
           ${escapedMessage}
         </div>
 
-        <p
-          style="
-            margin-top: 30px;
-          "
-        >
+        <p style="
+          margin-top: 30px;
+          margin-bottom: 18px;
+          font-size: 14px;
+        ">
           Regards,<br />
-          ${sender.name}<br />
+          <strong>${sender.name}</strong><br />
           Freelance Hub SA
         </p>
 
-        <hr
-          style="
-            margin: 30px 0 16px;
-            border: 0;
-            border-top: 1px solid #e5e7eb;
-          "
-        />
+        <!-- FREELANCE HUB SA SIGNATURE -->
 
-        <p
+        <table
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          width="100%"
           style="
-            font-size: 12px;
-            color: #6b7280;
+            border-collapse: collapse;
+            max-width: 520px;
+            font-family: Arial, Helvetica, sans-serif;
           "
         >
+
+          <!-- WEBSITE LOGO -->
+
+          <tr>
+            <td style="
+              padding: 14px 0;
+              border-top: 3px solid #1685C8;
+            ">
+              <a
+                href="https://www.freelancehubsa.co.za"
+                target="_blank"
+                style="text-decoration: none;"
+              >
+                <img
+                  src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+                  alt="Freelance Hub SA"
+                  width="300"
+                  style="
+                    display: block;
+                    width: 300px;
+                    max-width: 100%;
+                    height: auto;
+                    border: 0;
+                    outline: none;
+                    text-decoration: none;
+                  "
+                />
+              </a>
+            </td>
+          </tr>
+
+          <!-- TEAM NAME -->
+
+          <tr>
+            <td style="
+              font-size: 14px;
+              font-weight: bold;
+              color: #163451;
+            ">
+              Freelance Hub SA Team
+            </td>
+          </tr>
+
+          <!-- DEPARTMENTS -->
+
+          <tr>
+            <td style="
+              font-size: 12px;
+              color: #64748B;
+              padding-top: 5px;
+            ">
+              Client Support | Freelancer Assistance | Business Enquiries
+            </td>
+          </tr>
+
+          <!-- CONTACT DETAILS -->
+
+          <tr>
+            <td style="
+              font-size: 12px;
+              line-height: 21px;
+              padding-top: 12px;
+            ">
+              <strong style="color: #1685C8;">
+                Email:
+              </strong>
+
+              <a
+                href="mailto:support@freelancehubsa.co.za"
+                style="
+                  color: #334155;
+                  text-decoration: none;
+                "
+              >
+                support@freelancehubsa.co.za
+              </a>
+
+              <br />
+
+              <strong style="color: #1685C8;">
+                Website:
+              </strong>
+
+              <a
+                href="https://www.freelancehubsa.co.za"
+                target="_blank"
+                style="
+                  color: #1685C8;
+                  text-decoration: none;
+                  font-weight: bold;
+                "
+              >
+                www.freelancehubsa.co.za
+              </a>
+            </td>
+          </tr>
+
+          <!-- BRAND MESSAGE -->
+
+          <tr>
+            <td style="
+              font-size: 11px;
+              color: #64748B;
+              padding-top: 12px;
+              line-height: 17px;
+            ">
+              Connecting businesses with skilled freelancers across South Africa.
+            </td>
+          </tr>
+
+        </table>
+
+        <!-- SECURITY FOOTER -->
+
+        <hr style="
+          margin: 24px 0 12px;
+          border: 0;
+          border-top: 1px solid #e5e7eb;
+        " />
+
+        <p style="
+          font-size: 12px;
+          color: #6b7280;
+          line-height: 1.6;
+        ">
           This email was sent by Freelance Hub SA.
           For your security, never send payments outside
           the Freelance Hub SA platform.
         </p>
+
       </div>
     `;
 
@@ -479,22 +516,21 @@ export async function POST(
               "application/json",
           },
 
-          body:
-            JSON.stringify({
-              from:
-                `${sender.name} <${sender.email}>`,
+          body: JSON.stringify({
+            from:
+              `${sender.name} <${sender.email}>`,
 
-              to: [
-                recipientEmail,
-              ],
+            to: [
+              recipientEmail,
+            ],
 
-              subject,
+            subject,
 
-              html,
+            html,
 
-              reply_to:
-                sender.email,
-            }),
+            reply_to:
+              sender.email,
+          }),
         }
       );
 
@@ -505,18 +541,14 @@ export async function POST(
     // FAILED DELIVERY
     // ==================================================
 
-    if (
-      !resendResponse.ok
-    ) {
+    if (!resendResponse.ok) {
       console.error(
         "Resend admin email error:",
         resendResult
       );
 
       await admin
-        .from(
-          "admin_email_logs"
-        )
+        .from("admin_email_logs")
         .insert({
           recipient_user_id:
             recipientUserId || null,
@@ -555,9 +587,7 @@ export async function POST(
             resendResult?.message ||
             "Unable to send email.",
         },
-        {
-          status: 500,
-        }
+        { status: 500 }
       );
     }
 
@@ -571,9 +601,7 @@ export async function POST(
     const {
       error: logError,
     } = await admin
-      .from(
-        "admin_email_logs"
-      )
+      .from("admin_email_logs")
       .insert({
         recipient_user_id:
           recipientUserId || null,
@@ -604,9 +632,7 @@ export async function POST(
           null,
       });
 
-    if (
-      logError
-    ) {
+    if (logError) {
       console.error(
         "Admin email logging error:",
         logError
@@ -627,10 +653,9 @@ export async function POST(
         emailId:
           providerMessageId,
       },
-      {
-        status: 200,
-      }
+      { status: 200 }
     );
+
   } catch (error) {
     console.error(
       "Unexpected admin send email error:",
@@ -640,12 +665,9 @@ export async function POST(
     return NextResponse.json(
       {
         success: false,
-        error:
-          "Unable to send email.",
+        error: "Unable to send email.",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }
