@@ -6,7 +6,7 @@
   --community-muted: #94a3b8;
   --community-text: #e8eef8;
   --community-accent: #60a5fa;
-  width: min(1440px, calc(100% - 40px));
+  width: min(1200px, calc(100% - 40px));
   margin: 0 auto;
   padding: 34px 0 90px;
   color: var(--community-text);
@@ -15,7 +15,7 @@
 .hero {
   position: relative;
   overflow: hidden;
-  min-height: 290px;
+  min-height: 340px;
   display: flex;
   align-items: center;
   padding: 48px 58px;
@@ -1048,7 +1048,7 @@
   }
 
   .hero {
-    min-height: 260px;
+    min-height: 300px;
     padding: 30px 23px;
     border-radius: 20px;
   }
@@ -1161,5 +1161,260 @@
   .postActions button {
     padding: 8px;
     font-size: 10px;
+  }
+}
+/* ==========================================
+   COMMUNITY HERO - MATCH SUPPORT HERO
+========================================== */
+
+.hero {
+  width: 100%;
+  min-height: 426px;
+  box-sizing: border-box;
+  padding: 48px;
+  border-radius: 28px;
+}
+
+.hero h1 {
+  font-size: 46px;
+  line-height: 1.15;
+  margin: 15px 0;
+}
+
+.hero p {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    min-height: 360px;
+    padding: 28px 22px;
+    border-radius: 20px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+}
+
+/* ==========================================
+   COMMUNITY HERO — MATCH SUPPORT PAGE
+========================================== */
+
+.hero {
+  width: 100%;
+  height: 426px;
+  min-height: 426px;
+  box-sizing: border-box;
+  padding: 48px !important;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+}
+
+/* Match Support content width */
+.heroContent {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 850px;
+}
+
+/* Match the Support blue badge */
+.heroContent > .eyebrow {
+  display: flex;
+  align-items: center;
+  width: min(850px, 100%);
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  margin-top: 19px;
+  margin-bottom: 15px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.16);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Match Support heading */
+.hero h1 {
+  color: #ffffff;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: normal;
+  margin: 15px 0;
+}
+
+.hero h1 span {
+  color: #ffffff;
+}
+
+/* Match Support description */
+.heroContent > p {
+  max-width: 850px;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Match Support button spacing */
+.heroActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Green primary and white secondary buttons */
+.heroButton,
+.heroSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 14px 22px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.heroButton {
+  color: #ffffff;
+  background: #22c55e;
+  border: 1px solid #22c55e;
+}
+
+.heroSecondary {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.heroButton:hover,
+.heroSecondary:hover {
+  transform: translateY(-2px);
+}
+
+/* Hide the decorative FH circle to keep the
+   same clean hero composition as Support */
+.heroMark {
+  display: none;
+}
+
+/* Keep Community video background and overlay */
+.heroVideoLayer {
+  border-radius: inherit;
+}
+
+/* Mobile layout */
+@media (max-width: 700px) {
+  .hero {
+    width: 100%;
+    height: auto;
+    min-height: 360px;
+    padding: 28px 22px !important;
+    border-radius: 20px;
+  }
+
+  .heroContent {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .heroContent > .eyebrow {
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 13px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+    line-height: 1.15;
+  }
+
+  .heroContent > p {
+    font-size: 14px;
+  }
+
+  .heroActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .heroButton,
+  .heroSecondary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ==========================================
+   COMMUNITY HERO — SUPPORT VERTICAL SPACING
+========================================== */
+
+.hero {
+  align-items: flex-start;
+}
+
+.heroContent {
+  padding-top: 19px;
+}
+
+/* Match Support badge positioning */
+.heroContent > .eyebrow {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+/* Match Support heading line spacing */
+.hero h1 {
+  margin-top: 15px;
+  margin-bottom: 15px;
+  line-height: 1.15;
+}
+
+/* Match Support paragraph line spacing */
+.heroContent > p {
+  max-width: 850px;
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Match the spacing before Support buttons */
+.heroActions {
+  margin-top: 24px;
+  gap: 12px;
+}
+
+/* Mobile positioning */
+@media (max-width: 700px) {
+  .heroContent {
+    padding-top: 0;
+  }
+
+  .hero {
+    align-items: flex-start;
+  }
+
+  .heroActions {
+    margin-top: 24px;
   }
 }

@@ -662,7 +662,7 @@ export default function CommunityPage() {
         </div>
         <div className={styles.heroGlow} />
         <div className={styles.heroContent}>
-          <span className={styles.eyebrow}>FREELANCE HUB SA · CONNECT</span>
+          <span className={styles.eyebrow}>FREELANCE HUB SA | COMMUNITY</span>
           <h1>Freelance Hub <span>Community</span></h1>
           <p>
             Connect with professionals, share your work, promote your services

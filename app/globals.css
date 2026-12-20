@@ -14024,3 +14024,192 @@ main.support-page .support-empty {
     opacity: 0;
   }
 }
+/* ==========================================
+   FREELANCE HUB SA - STANDARD CINEMATIC HEROES
+========================================== */
+
+.search-hero,
+.job-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 340px;
+  border-radius: 28px !important;
+  padding: 42px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #101c32 !important;
+}
+
+.search-hero > :not(.page-cinematic-background),
+.job-hero > :not(.page-cinematic-background) {
+  position: relative;
+  z-index: 5;
+}
+
+.search-hero h1,
+.job-hero h1 {
+  line-height: 1.15;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.search-hero > p:not(.dashboard-badge),
+.job-hero > p:not(.dashboard-badge) {
+  max-width: 760px;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .search-hero,
+  .job-hero {
+    min-height: 300px;
+    padding: 26px 22px !important;
+    border-radius: 20px !important;
+  }
+
+  .search-hero h1,
+  .job-hero h1 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+}
+/* ==========================================
+   STANDARD HERO DIMENSIONS - ALL MAIN PAGES
+   Support is the reference layout
+========================================== */
+
+.safety-hero,
+.support-hero,
+.search-hero {
+  width: 100%;
+  min-height: 426px;
+  box-sizing: border-box;
+  padding: 48px !important;
+  border-radius: 28px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Consistent hero titles */
+.safety-hero h1,
+.support-hero h1,
+.search-hero h1 {
+  font-size: 46px !important;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 15px 0;
+}
+
+/* Consistent descriptions */
+.safety-hero > p:not(.dashboard-badge),
+.support-hero > p:not(.dashboard-badge),
+.search-hero > p:not(.dashboard-badge) {
+  max-width: 850px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Preserve video layering */
+.safety-hero > :not(.page-cinematic-background),
+.support-hero > :not(.page-cinematic-background),
+.search-hero > :not(.page-cinematic-background) {
+  position: relative;
+  z-index: 5;
+}
+
+/* Mobile consistency */
+@media (max-width: 700px) {
+  .safety-hero,
+  .support-hero,
+  .search-hero {
+    min-height: 360px;
+    padding: 28px 22px !important;
+    border-radius: 20px !important;
+  }
+
+  .safety-hero h1,
+  .support-hero h1,
+  .search-hero h1 {
+    font-size: 34px !important;
+  }
+}
+
+/* ==========================================
+   FREELANCE HUB SA
+   STANDARD HERO PAGE WIDTHS
+========================================== */
+
+main.safety-page,
+main.support-page,
+main.search-page {
+  width: min(1200px, calc(100% - 40px)) !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  main.safety-page,
+  main.support-page,
+  main.search-page {
+    width: calc(100% - 24px) !important;
+  }
+}
+
+/* ==========================================
+   FIND FREELANCERS HERO — SUPPORT BADGE MATCH
+========================================== */
+
+.search-hero {
+  justify-content: flex-start !important;
+}
+
+/* Match Support badge dimensions and positioning */
+.search-hero > .dashboard-badge {
+  display: flex !important;
+  align-items: center !important;
+  width: min(850px, 100%) !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  padding: 0 14px !important;
+  margin-top: 19px !important;
+  margin-bottom: 15px !important;
+  border-radius: 999px !important;
+  background: rgba(37, 99, 235, 0.16) !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+}
+
+/* Separate the two hero buttons */
+.search-hero .standard-hero-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  margin-top: 24px !important;
+}
+
+.search-hero .standard-hero-actions a {
+  margin: 0 !important;
+}
+
+@media (max-width: 700px) {
+  .search-hero > .dashboard-badge {
+    width: 100% !important;
+    margin-top: 0 !important;
+  }
+
+  .search-hero .standard-hero-actions {
+    gap: 12px !important;
+  }
+}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -7,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/app/lib/supabase";
 import LoadingSkeleton from "@/app/components/LoadingSkeleton";
 import EmptyState from "@/app/components/EmptyState";
+import PageCinematicBackground from "@/app/components/PageCinematicBackground";
 
 type Freelancer = {
   id: string;
@@ -39,7 +41,6 @@ export default function FreelancersPage() {
 
   const [freelancers, setFreelancers] = useState<Freelancer[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [search, setSearch] = useState("");
 
   const [category, setCategory] = useState(
@@ -60,15 +61,8 @@ export default function FreelancersPage() {
     void loadFreelancers();
   }, []);
 
-  /*
-   * Keep the selected category synchronized
-   * with links such as:
-   *
-   * /freelancers?category=Engineering
-   */
   useEffect(() => {
     const urlCategory = searchParams.get("category");
-
     setCategory(urlCategory || "");
   }, [searchParams]);
 
@@ -344,25 +338,51 @@ export default function FreelancersPage() {
 
       {/* HERO */}
 
-      <section className="search-hero dark-card">
-        <p className="dashboard-badge">
-          Browse Talent
-        </p>
+      <section className="search-hero dark-card standard-page-hero">
+
+        <PageCinematicBackground
+          videos={[
+            "/videos-optimized/freelancer.mp4",
+            "/videos-optimized/cad-engineering.mp4",
+            "/videos-optimized/graphic-design.mp4",
+            "/videos-optimized/collaboration.mp4",
+          ]}
+          label="FREELANCERS • PROFESSIONAL SKILLS • COLLABORATION"
+        />
+
+        <p className="dashboard-badge">BROWSE TALENT</p>
 
         <h1>
           Find skilled South African freelancers
         </h1>
 
-        <p>
-          Explore freelancers, compare experience,
-          rates and skills, then hire safely through
-          Freelance Hub SA.
+        <p className="standard-hero-description">
+          Explore freelancers, compare experience, rates and skills,
+          then hire safely through Freelance Hub SA.
         </p>
+
+        <div className="standard-hero-actions">
+          <a
+            href="#freelancer-listings"
+            className="home-primary-btn"
+          >
+            Browse Freelancers
+          </a>
+
+          <Link
+            href="/dashboard/post-job"
+            className="home-secondary-btn"
+          >
+            Post a Job
+          </Link>
+        </div>
+
       </section>
 
       {/* FILTERS */}
 
       <section className="dark-card search-filter-card">
+
         <div className="search-filters-grid">
 
           <input
@@ -433,11 +453,15 @@ export default function FreelancersPage() {
             </button>
           </div>
         )}
+
       </section>
 
       {/* FREELANCERS */}
 
-      <section className="search-section">
+      <section
+        className="search-section"
+        id="freelancer-listings"
+      >
 
         <div
           style={{
@@ -449,6 +473,7 @@ export default function FreelancersPage() {
             marginBottom: 20,
           }}
         >
+
           <h2>
             {category
               ? `${category} Freelancers`
@@ -462,50 +487,64 @@ export default function FreelancersPage() {
             Freelancer
             {filteredFreelancers.length === 1 ? "" : "s"} Found
           </p>
+
         </div>
 
         {filteredFreelancers.length === 0 ? (
+
           <EmptyState
             emoji="👥"
             title="No freelancers found"
             description="Try another search keyword or category."
           />
+
         ) : (
+
           <div className="marketplace-grid">
 
             {filteredFreelancers.map((item) => (
+
               <div
                 key={`${item.is_demo ? "demo" : "real"}-${item.id}`}
                 className="dark-card marketplace-card"
               >
 
                 {/* PROFILE HEADER */}
+
                 <div className="marketplace-profile-header">
+
                   {item.avatar_url ? (
+
                     <img
                       src={item.avatar_url}
                       alt={item.full_name || "Freelancer"}
                       className="profile-avatar marketplace-profile-avatar"
                     />
+
                   ) : (
+
                     <div className="profile-avatar-placeholder marketplace-profile-avatar">
                       {getInitials(item)}
                     </div>
+
                   )}
 
                   <div className="marketplace-profile-copy">
                     <h3>{item.full_name || "Freelancer"}</h3>
+
                     <p className="marketplace-profile-headline">
                       {item.headline ||
                         item.category ||
                         "Professional Freelancer"}
                     </p>
                   </div>
+
                 </div>
 
                 {/* BADGES */}
 
                 <div className="marketplace-profile-badges">
+
                   {item.top_rated && (
                     <span className="top-rated-badge">
                       ⭐ Top Rated
@@ -521,6 +560,7 @@ export default function FreelancersPage() {
                       Demo Profile
                     </span>
                   )}
+
                 </div>
 
                 {/* PROFILE INFORMATION */}
@@ -528,9 +568,7 @@ export default function FreelancersPage() {
                 <div className="job-meta">
 
                   <p className="job-meta-item">
-                    <span>
-                      ⭐ Rating
-                    </span>
+                    <span>⭐ Rating</span>
 
                     <span>
                       {item.rating != null
@@ -540,9 +578,7 @@ export default function FreelancersPage() {
                   </p>
 
                   <p className="job-meta-item">
-                    <span>
-                      💼 Projects
-                    </span>
+                    <span>💼 Projects</span>
 
                     <span>
                       {item.completed_jobs ??
@@ -552,9 +588,7 @@ export default function FreelancersPage() {
                   </p>
 
                   <p className="job-meta-item">
-                    <span>
-                      💰 Rate
-                    </span>
+                    <span>💰 Rate</span>
 
                     <span>
                       {item.hourly_rate != null
@@ -580,6 +614,7 @@ export default function FreelancersPage() {
                 <div className="marketplace-actions">
 
                   {item.is_demo ? (
+
                     <button
                       type="button"
                       className="secondary-action-btn"
@@ -588,7 +623,9 @@ export default function FreelancersPage() {
                     >
                       Demo Profile
                     </button>
+
                   ) : (
+
                     <>
                       <Link
                         href={`/freelancers/${item.id}`}
@@ -605,17 +642,111 @@ export default function FreelancersPage() {
                         Invite to Job
                       </button>
                     </>
+
                   )}
 
                 </div>
 
               </div>
+
             ))}
 
           </div>
+
         )}
 
       </section>
+
+      {/* INVITATION MODAL */}
+
+      {selectedFreelancer && (
+        <div className="modal-backdrop">
+
+          <div
+            className="dark-card invitation-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="invitation-modal-title"
+          >
+
+            <h2 id="invitation-modal-title">
+              Invite {selectedFreelancer.full_name || "Freelancer"}
+            </h2>
+
+            {invitationLoading ? (
+
+              <p>Loading your available jobs...</p>
+
+            ) : (
+
+              <>
+                {clientJobs.length > 0 ? (
+
+                  <>
+                    <label htmlFor="invitation-job">
+                      Select a job
+                    </label>
+
+                    <select
+                      id="invitation-job"
+                      value={selectedJobId}
+                      onChange={(e) => setSelectedJobId(e.target.value)}
+                      className="form-input"
+                    >
+                      <option value="">
+                        Choose a job
+                      </option>
+
+                      {clientJobs.map((job) => (
+                        <option key={job.id} value={job.id}>
+                          {job.title}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      className="home-primary-btn"
+                      onClick={() => void sendJobInvitation()}
+                      disabled={invitationSending || !selectedJobId}
+                    >
+                      {invitationSending
+                        ? "Sending..."
+                        : "Send Invitation"}
+                    </button>
+                  </>
+
+                ) : (
+
+                  <p>
+                    You do not currently have any jobs available for
+                    invitations. Post a job first to invite this freelancer.
+                  </p>
+
+                )}
+              </>
+
+            )}
+
+            {invitationMessage && (
+              <p role="status" aria-live="polite">
+                {invitationMessage}
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="home-secondary-btn"
+              onClick={closeInvitationModal}
+              disabled={invitationSending}
+            >
+              Close
+            </button>
+
+          </div>
+
+        </div>
+      )}
 
     </main>
   );
