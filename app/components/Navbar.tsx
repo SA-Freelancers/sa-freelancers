@@ -758,21 +758,17 @@ export default function Navbar() {
             Safety
           </Link>
 
-          <Link
-            href="/contact"
-            onClick={
-              closeMenu
-            }
-            className={`navbar-link ${
-              pathname.startsWith(
-                "/contact"
-              )
-                ? "active"
-                : ""
-            }`}
-          >
-            Support
-          </Link>
+          
+<Link
+  href="/support"
+  onClick={closeMenu}
+  className={`navbar-link ${
+    pathname.startsWith("/support") ? "active" : ""
+  }`}
+>
+  Support
+</Link>
+
 
           {/* COMMUNITY - AVAILABLE TO ALL VISITORS AND ACCOUNT TYPES */}
           <Link
