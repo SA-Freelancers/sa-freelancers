@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
 
           <div style="text-align: center; margin-bottom: 25px;">
             <img
-              src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
               alt="Freelance Hub SA"
               width="190"
               style="max-width: 190px; height: auto;"

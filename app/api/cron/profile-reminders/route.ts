@@ -665,7 +665,7 @@ function buildFreelancerEmail(
                             target="_blank"
                           >
                             <img
-                              src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+                              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
                               alt="Freelance Hub SA"
                               width="220"
                               style="
@@ -1027,7 +1027,7 @@ function buildClientEmail(
                             target="_blank"
                           >
                             <img
-                              src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+                              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
                               alt="Freelance Hub SA"
                               width="220"
                               style="

@@ -61,7 +61,7 @@ export async function GET() {
 
           <div style="text-align: center;">
             <img
-              src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
               alt="Freelance Hub SA"
               width="180"
               style="
