@@ -1,3 +1,4 @@
+
 {
   "crons": [
     {
@@ -6,6 +7,10 @@
     },
     {
       "path": "/api/cron/acquisition-discovery",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/social-media",
       "schedule": "0 5 * * *"
     }
   ]
