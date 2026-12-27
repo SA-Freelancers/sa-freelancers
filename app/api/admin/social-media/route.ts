@@ -63,6 +63,9 @@ async function generateSocialContent(): Promise<GeneratedContent> {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error("OPENAI_API_KEY is not configured.");
   }
+  const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
   const response = await openai.responses.create({
     model: MODEL,
