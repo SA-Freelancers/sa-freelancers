@@ -43,17 +43,29 @@ export default function DashboardQuickActions() {
       icon: "⚙️",
     },
     {
-  title:"Analytics",
-  description:"Platform statistics",
-  route:"/dashboard/admin/analytics",
-  icon:"📈",
-},
-{
-  title: "Freelancers",
-  description: "Manage freelancers",
-  route: "/dashboard/admin/freelancers",
-  icon: "🧑‍💻",
-},
+      title: "Analytics",
+      description: "Platform statistics",
+      route: "/dashboard/admin/analytics",
+      icon: "📈",
+    },
+    {
+      title: "Freelancers",
+      description: "Manage freelancers",
+      route: "/dashboard/admin/freelancers",
+      icon: "🧑‍💻",
+    },
+    {
+      title: "Community Publishing",
+      description: "Manage announcements, approvals and automated publishing",
+      route: "/dashboard/admin/community-publishing",
+      icon: "📢",
+    },
+    {
+      title: "Social Media Content Centre",
+      description: "Generate and manage Facebook and LinkedIn content",
+      route: "/dashboard/admin/social-media",
+      icon: "📱",
+    },
   ];
 
   return (
@@ -69,8 +81,7 @@ export default function DashboardQuickActions() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit,minmax(220px,1fr))",
+          gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
           gap: 20,
           marginTop: 20,
         }}
@@ -98,7 +109,7 @@ export default function DashboardQuickActions() {
 
             <p
               style={{
-                opacity: .75,
+                opacity: 0.75,
               }}
             >
               {action.description}
@@ -108,4 +119,4 @@ export default function DashboardQuickActions() {
       </div>
     </section>
   );
-}
+} 

@@ -284,6 +284,11 @@ const adminLinks:
     icon:
       "🎯",
   },
+  {
+  href: "/dashboard/admin/social-media",
+  label: "Social Media Content Centre",
+  icon: "📱",
+},
 ];
 
 // ==================================================
