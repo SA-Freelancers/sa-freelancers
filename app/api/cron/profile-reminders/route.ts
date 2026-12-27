@@ -432,439 +432,369 @@ function getClientMissingFields(
 
 // ==================================================
 
+
 function buildFreelancerEmail(
-
   fullName: string | null,
-
   percentage: number,
-
   missing: string[],
-
   siteUrl: string
-
 ) {
+  const firstName = escapeHtml(
+    getFirstName(fullName)
+  );
 
-  const firstName =
+  const safeSiteUrl = siteUrl.replace(/\/$/, "");
 
-    escapeHtml(
-
-      getFirstName(
-
-        fullName
-
-      )
-
-    );
-
-  const missingItems =
-
-    missing
-
-      .map(
-
-        (field) =>
-
-          `
-
-            <li
-
-              style="
-
-                margin-bottom:8px;
-
-              "
-
-            >
-
-              ${escapeHtml(
-
-                getMissingFieldLabel(
-
-                  field
-
-                )
-
-              )}
-
-            </li>
-
-          `
-
-      )
-
-      .join("");
+  const missingItems = missing
+    .map(
+      (field) => `
+        <li style="margin-bottom: 8px;">
+          ${escapeHtml(
+            getMissingFieldLabel(field)
+          )}
+        </li>
+      `
+    )
+    .join("");
 
   return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0"
+        />
+        <title>Freelance Hub SA Profile Reminder</title>
+      </head>
 
-    <div
+      <body style="
+        margin: 0;
+        padding: 0;
+        background: #f1f5f9;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #0f172a;
+      ">
 
-      style="
-
-        background:#f1f5f9;
-
-        padding:32px 16px;
-
-        font-family:
-
-          Arial,
-
-          Helvetica,
-
-          sans-serif;
-
-        color:#0f172a;
-
-      "
-
-    >
-
-      <div
-
-        style="
-
-          max-width:620px;
-
-          margin:0 auto;
-
-          background:#ffffff;
-
-          border:1px solid #e2e8f0;
-
-          border-radius:18px;
-
-          overflow:hidden;
-
-        "
-
-      >
-
-        <div
-
-          style="
-
-            background:#020617;
-
-            padding:30px 24px;
-
-            text-align:center;
-
-          "
-
+        <table
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="background: #f1f5f9; padding: 32px 16px;"
         >
-
-          <div
-
-            style="
-
-              color:#22c55e;
-
-              font-size:13px;
-
-              font-weight:700;
-
-              letter-spacing:1px;
-
-              text-transform:uppercase;
-
-              margin-bottom:8px;
-
-            "
-
-          >
-
-            Profile Reminder
-
-          </div>
-
-          <h1
-
-            style="
-
-              color:#ffffff;
-
-              margin:0;
-
-              font-size:25px;
-
-            "
-
-          >
-
-            Freelance Hub SA
-
-          </h1>
-
-        </div>
-
-        <div
-
-          style="
-
-            padding:32px 30px;
-
-          "
-
-        >
-
-          <h2
-
-            style="
-
-              margin:0 0 18px;
-
-              color:#0f172a;
-
-              font-size:23px;
-
-              line-height:1.3;
-
-            "
-
-          >
-
-            Complete your
-
-            freelancer profile
-
-          </h2>
-
-          <p
-
-            style="
-
-              margin:0 0 16px;
-
-              line-height:1.7;
-
-            "
-
-          >
-
-            Hi ${firstName},
-
-          </p>
-
-          <p
-
-            style="
-
-              margin:0 0 20px;
-
-              line-height:1.7;
-
-            "
-
-          >
-
-            Your Freelance Hub SA
-
-            freelancer profile is
-
-            currently
-
-            <strong>
-
-              ${percentage}% complete
-
-            </strong>.
-
-          </p>
-
-          <p
-
-            style="
-
-              margin:0 0 22px;
-
-              line-height:1.7;
-
-            "
-
-          >
-
-            Completing your profile
-
-            gives clients a clearer
-
-            picture of your skills,
-
-            experience and the services
-
-            you can provide.
-
-          </p>
-
-          ${
-
-            missing.length > 0
-
-              ? `
-
-                <div
-
-                  style="
-
-                    background:#f8fafc;
-
-                    border:1px solid #e2e8f0;
-
-                    border-radius:12px;
-
-                    padding:20px;
-
-                    margin:22px 0 26px;
-
-                  "
-
-                >
-
-                  <div
-
-                    style="
-
-                      font-weight:700;
-
-                      margin-bottom:12px;
-
-                    "
-
-                  >
-
-                    Still to complete:
-
-                  </div>
-
-                  <ul
-
-                    style="
-
-                      padding-left:22px;
-
-                      margin:0;
-
-                      line-height:1.5;
-
-                    "
-
-                  >
-
-                    ${missingItems}
-
-                  </ul>
-
-                </div>
-
-              `
-
-              : ""
-
-          }
-
-          <div
-
-            style="
-
-              text-align:center;
-
-              margin:28px 0;
-
-            "
-
-          >
-
-            <a
-
-              href="${siteUrl}/dashboard/profile"
-
-              style="
-
-                display:inline-block;
-
-                background:#22c55e;
-
-                color:#052e16;
-
-                text-decoration:none;
-
-                font-weight:700;
-
-                padding:14px 26px;
-
-                border-radius:10px;
-
-              "
-
-            >
-
-              Complete My Profile
-
-            </a>
-
-          </div>
-
-          <p
-
-            style="
-
-              margin:26px 0 0;
-
-              color:#64748b;
-
-              font-size:13px;
-
-              line-height:1.6;
-
-            "
-
-          >
-
-            These reminders are limited
-
-            to three messages and will
-
-            also stop automatically once
-
-            your profile reaches 100%.
-
-          </p>
-
-        </div>
-
-        <div
-
-          style="
-
-            border-top:1px solid #e2e8f0;
-
-            padding:20px;
-
-            text-align:center;
-
-            color:#94a3b8;
-
-            font-size:12px;
-
-          "
-
-        >
-
-          Freelance Hub SA
-
-          <br />
-
-          South Africa's freelance
-
-          marketplace
-
-        </div>
-
-      </div>
-
-    </div>
-
+          <tr>
+            <td align="center">
+
+              <table
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  max-width: 620px;
+                  background: #ffffff;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 18px;
+                  overflow: hidden;
+                "
+              >
+
+                <!-- HEADER -->
+
+                <tr>
+                  <td style="
+                    background: #020617;
+                    padding: 30px 24px;
+                    text-align: center;
+                  ">
+
+                    <div style="
+                      color: #22c55e;
+                      font-size: 13px;
+                      font-weight: 700;
+                      letter-spacing: 1px;
+                      text-transform: uppercase;
+                      margin-bottom: 8px;
+                    ">
+                      Profile Reminder
+                    </div>
+
+                    <h1 style="
+                      color: #ffffff;
+                      margin: 0;
+                      font-size: 25px;
+                    ">
+                      Freelance Hub SA
+                    </h1>
+
+                  </td>
+                </tr>
+
+                <!-- EMAIL CONTENT -->
+
+                <tr>
+                  <td style="padding: 32px 30px;">
+
+                    <h2 style="
+                      margin: 0 0 18px;
+                      color: #0f172a;
+                      font-size: 23px;
+                      line-height: 1.3;
+                    ">
+                      Complete your freelancer profile
+                    </h2>
+
+                    <p style="
+                      margin: 0 0 16px;
+                      line-height: 1.7;
+                    ">
+                      Hi ${firstName},
+                    </p>
+
+                    <p style="
+                      margin: 0 0 20px;
+                      line-height: 1.7;
+                    ">
+                      Your Freelance Hub SA freelancer profile
+                      is currently
+                      <strong>${percentage}% complete</strong>.
+                    </p>
+
+                    <p style="
+                      margin: 0 0 22px;
+                      line-height: 1.7;
+                    ">
+                      Completing your profile gives clients
+                      a clearer picture of your skills,
+                      experience and the services you can provide.
+                    </p>
+
+                    ${
+                      missing.length > 0
+                        ? `
+                          <div style="
+                            background: #f8fafc;
+                            border: 1px solid #e2e8f0;
+                            border-radius: 12px;
+                            padding: 20px;
+                            margin: 22px 0 26px;
+                          ">
+
+                            <div style="
+                              font-weight: 700;
+                              margin-bottom: 12px;
+                            ">
+                              Still to complete:
+                            </div>
+
+                            <ul style="
+                              padding-left: 22px;
+                              margin: 0;
+                              line-height: 1.5;
+                            ">
+                              ${missingItems}
+                            </ul>
+
+                          </div>
+                        `
+                        : ""
+                    }
+
+                    <!-- PROFILE BUTTON -->
+
+                    <div style="
+                      text-align: center;
+                      margin: 28px 0;
+                    ">
+
+                      <a
+                        href="${escapeHtml(safeSiteUrl)}/dashboard/profile"
+                        style="
+                          display: inline-block;
+                          background: #22c55e;
+                          color: #052e16;
+                          text-decoration: none;
+                          font-weight: 700;
+                          padding: 14px 26px;
+                          border-radius: 10px;
+                        "
+                      >
+                        Complete My Profile
+                      </a>
+
+                    </div>
+
+                    <p style="
+                      margin: 26px 0 0;
+                      color: #64748b;
+                      font-size: 13px;
+                      line-height: 1.6;
+                    ">
+                      These reminders are limited to three messages
+                      and will also stop automatically once your
+                      profile reaches 100%.
+                    </p>
+
+                  </td>
+                </tr>
+
+                <!-- BRANDED SUPPORT FOOTER -->
+
+                <tr>
+                  <td style="
+                    background: #f8fafc;
+                    border-top: 1px solid #e2e8f0;
+                    padding: 26px 30px;
+                  ">
+
+                    <table
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+
+                      <!-- LOGO -->
+
+                      <tr>
+                        <td style="padding-bottom: 14px;">
+                          <a
+                            href="https://www.freelancehubsa.co.za"
+                            target="_blank"
+                          >
+                            <img
+                              src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+                              alt="Freelance Hub SA"
+                              width="220"
+                              style="
+                                display: block;
+                                width: 220px;
+                                max-width: 100%;
+                                height: auto;
+                                border: 0;
+                              "
+                            />
+                          </a>
+                        </td>
+                      </tr>
+
+                      <!-- TEAM -->
+
+                      <tr>
+                        <td style="
+                          font-size: 14px;
+                          font-weight: bold;
+                          color: #163451;
+                        ">
+                          Freelance Hub SA Support Team
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="
+                          font-size: 12px;
+                          color: #64748b;
+                          padding-top: 5px;
+                        ">
+                          Client Support | Freelancer Assistance |
+                          Business Enquiries
+                        </td>
+                      </tr>
+
+                      <!-- CONTACT -->
+
+                      <tr>
+                        <td style="
+                          font-size: 12px;
+                          line-height: 21px;
+                          padding-top: 12px;
+                        ">
+
+                          <strong style="color: #1685c8;">
+                            Email:
+                          </strong>
+
+                          <a
+                            href="mailto:support@freelancehubsa.co.za"
+                            style="
+                              color: #334155;
+                              text-decoration: none;
+                            "
+                          >
+                            support@freelancehubsa.co.za
+                          </a>
+
+                          <br />
+
+                          <strong style="color: #1685c8;">
+                            Website:
+                          </strong>
+
+                          <a
+                            href="https://www.freelancehubsa.co.za"
+                            target="_blank"
+                            style="
+                              color: #1685c8;
+                              text-decoration: none;
+                              font-weight: bold;
+                            "
+                          >
+                            www.freelancehubsa.co.za
+                          </a>
+
+                        </td>
+                      </tr>
+
+                      <!-- BRAND MESSAGE -->
+
+                      <tr>
+                        <td style="
+                          font-size: 11px;
+                          color: #64748b;
+                          padding-top: 12px;
+                          line-height: 17px;
+                        ">
+                          Connecting businesses with skilled
+                          freelancers across South Africa.
+                        </td>
+                      </tr>
+
+                      <!-- SECURITY NOTICE -->
+
+                      <tr>
+                        <td style="
+                          padding-top: 18px;
+                          border-top: 1px solid #e2e8f0;
+                          margin-top: 14px;
+                          font-size: 12px;
+                          color: #6b7280;
+                          line-height: 1.6;
+                        ">
+                          This email was sent by Freelance Hub SA.
+
+                          For your security, never send payments
+                          outside the Freelance Hub SA platform.
+                        </td>
+                      </tr>
+
+                    </table>
+
+                  </td>
+                </tr>
+
+              </table>
+
+            </td>
+          </tr>
+        </table>
+
+      </body>
+    </html>
   `;
-
 }
+
 
 // ==================================================
 
@@ -872,415 +802,362 @@ function buildFreelancerEmail(
 
 // ==================================================
 
+
 function buildClientEmail(
-
   fullName: string | null,
-
   missingFields: string[],
-
   siteUrl: string
-
 ) {
+  const firstName = escapeHtml(
+    getFirstName(fullName)
+  );
 
-  const firstName =
+  const safeSiteUrl = siteUrl.replace(/\/$/, "");
 
-    escapeHtml(
-
-      getFirstName(
-
-        fullName
-
-      )
-
-    );
-
-  const missingItems =
-
-    missingFields
-
-      .map(
-
-        (field) =>
-
-          `
-
-            <li
-
-              style="
-
-                margin-bottom:8px;
-
-              "
-
-            >
-
-              ${escapeHtml(
-
-                field
-
-              )}
-
-            </li>
-
-          `
-
-      )
-
-      .join("");
+  const missingItems = missingFields
+    .map(
+      (field) => `
+        <li style="margin-bottom: 8px;">
+          ${escapeHtml(field)}
+        </li>
+      `
+    )
+    .join("");
 
   return `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0"
+        />
+        <title>Freelance Hub SA Client Profile Reminder</title>
+      </head>
 
-    <div
+      <body style="
+        margin: 0;
+        padding: 0;
+        background: #f1f5f9;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #0f172a;
+      ">
 
-      style="
-
-        background:#f1f5f9;
-
-        padding:32px 16px;
-
-        font-family:
-
-          Arial,
-
-          Helvetica,
-
-          sans-serif;
-
-        color:#0f172a;
-
-      "
-
-    >
-
-      <div
-
-        style="
-
-          max-width:620px;
-
-          margin:0 auto;
-
-          background:#ffffff;
-
-          border:1px solid #e2e8f0;
-
-          border-radius:18px;
-
-          overflow:hidden;
-
-        "
-
-      >
-
-        <div
-
-          style="
-
-            background:#020617;
-
-            padding:30px 24px;
-
-            text-align:center;
-
-          "
-
+        <table
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="background: #f1f5f9; padding: 32px 16px;"
         >
-
-          <div
-
-            style="
-
-              color:#22c55e;
-
-              font-size:13px;
-
-              font-weight:700;
-
-              letter-spacing:1px;
-
-              text-transform:uppercase;
-
-              margin-bottom:8px;
-
-            "
-
-          >
-
-            Profile Reminder
-
-          </div>
-
-          <h1
-
-            style="
-
-              color:#ffffff;
-
-              margin:0;
-
-              font-size:25px;
-
-            "
-
-          >
-
-            Freelance Hub SA
-
-          </h1>
-
-        </div>
-
-        <div
-
-          style="
-
-            padding:32px 30px;
-
-          "
-
-        >
-
-          <h2
-
-            style="
-
-              margin:0 0 18px;
-
-              color:#0f172a;
-
-              font-size:23px;
-
-              line-height:1.3;
-
-            "
-
-          >
-
-            Complete your
-
-            client profile
-
-          </h2>
-
-          <p
-
-            style="
-
-              margin:0 0 16px;
-
-              line-height:1.7;
-
-            "
-
-          >
-
-            Hi ${firstName},
-
-          </p>
-
-          <p
-
-            style="
-
-              margin:0 0 20px;
-
-              line-height:1.7;
-
-            "
-
-          >
-
-            Your Freelance Hub SA
-
-            client profile still needs
-
-            a few details.
-
-          </p>
-
-          <p
-
-            style="
-
-              margin:0 0 22px;
-
-              line-height:1.7;
-
-            "
-
-          >
-
-            A complete profile gives
-
-            freelancers useful
-
-            information about the
-
-            person or business they
-
-            may be working with.
-
-          </p>
-
-          <div
-
-            style="
-
-              background:#f8fafc;
-
-              border:1px solid #e2e8f0;
-
-              border-radius:12px;
-
-              padding:20px;
-
-              margin:22px 0 26px;
-
-            "
-
-          >
-
-            <div
-
-              style="
-
-                font-weight:700;
-
-                margin-bottom:12px;
-
-              "
-
-            >
-
-              Still to complete:
-
-            </div>
-
-            <ul
-
-              style="
-
-                padding-left:22px;
-
-                margin:0;
-
-                line-height:1.5;
-
-              "
-
-            >
-
-              ${missingItems}
-
-            </ul>
-
-          </div>
-
-          <div
-
-            style="
-
-              text-align:center;
-
-              margin:28px 0;
-
-            "
-
-          >
-
-            <a
-
-              href="${siteUrl}/dashboard/profile"
-
-              style="
-
-                display:inline-block;
-
-                background:#22c55e;
-
-                color:#052e16;
-
-                text-decoration:none;
-
-                font-weight:700;
-
-                padding:14px 26px;
-
-                border-radius:10px;
-
-              "
-
-            >
-
-              Complete My Profile
-
-            </a>
-
-          </div>
-
-          <p
-
-            style="
-
-              margin:26px 0 0;
-
-              color:#64748b;
-
-              font-size:13px;
-
-              line-height:1.6;
-
-            "
-
-          >
-
-            Once your profile is
-
-            complete, these profile
-
-            completion reminders will
-
-            stop automatically.
-
-          </p>
-
-        </div>
-
-        <div
-
-          style="
-
-            border-top:1px solid #e2e8f0;
-
-            padding:20px;
-
-            text-align:center;
-
-            color:#94a3b8;
-
-            font-size:12px;
-
-          "
-
-        >
-
-          Freelance Hub SA
-
-          <br />
-
-          South Africa's freelance
-
-          marketplace
-
-        </div>
-
-      </div>
-
-    </div>
-
+          <tr>
+            <td align="center">
+
+              <table
+                width="100%"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                  max-width: 620px;
+                  background: #ffffff;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 18px;
+                  overflow: hidden;
+                "
+              >
+
+                <!-- HEADER -->
+
+                <tr>
+                  <td style="
+                    background: #020617;
+                    padding: 30px 24px;
+                    text-align: center;
+                  ">
+
+                    <div style="
+                      color: #22c55e;
+                      font-size: 13px;
+                      font-weight: 700;
+                      letter-spacing: 1px;
+                      text-transform: uppercase;
+                      margin-bottom: 8px;
+                    ">
+                      Profile Reminder
+                    </div>
+
+                    <h1 style="
+                      color: #ffffff;
+                      margin: 0;
+                      font-size: 25px;
+                    ">
+                      Freelance Hub SA
+                    </h1>
+
+                  </td>
+                </tr>
+
+                <!-- EMAIL CONTENT -->
+
+                <tr>
+                  <td style="padding: 32px 30px;">
+
+                    <h2 style="
+                      margin: 0 0 18px;
+                      color: #0f172a;
+                      font-size: 23px;
+                      line-height: 1.3;
+                    ">
+                      Complete your client profile
+                    </h2>
+
+                    <p style="
+                      margin: 0 0 16px;
+                      line-height: 1.7;
+                    ">
+                      Hi ${firstName},
+                    </p>
+
+                    <p style="
+                      margin: 0 0 20px;
+                      line-height: 1.7;
+                    ">
+                      Your Freelance Hub SA client profile
+                      still needs a few details.
+                    </p>
+
+                    <p style="
+                      margin: 0 0 22px;
+                      line-height: 1.7;
+                    ">
+                      A complete profile gives freelancers
+                      useful information about the person
+                      or business they may be working with.
+                    </p>
+
+                    <!-- MISSING PROFILE FIELDS -->
+
+                    <div style="
+                      background: #f8fafc;
+                      border: 1px solid #e2e8f0;
+                      border-radius: 12px;
+                      padding: 20px;
+                      margin: 22px 0 26px;
+                    ">
+
+                      <div style="
+                        font-weight: 700;
+                        margin-bottom: 12px;
+                      ">
+                        Still to complete:
+                      </div>
+
+                      <ul style="
+                        padding-left: 22px;
+                        margin: 0;
+                        line-height: 1.5;
+                      ">
+                        ${missingItems}
+                      </ul>
+
+                    </div>
+
+                    <!-- PROFILE BUTTON -->
+
+                    <div style="
+                      text-align: center;
+                      margin: 28px 0;
+                    ">
+
+                      <a
+                        href="${escapeHtml(safeSiteUrl)}/dashboard/profile"
+                        style="
+                          display: inline-block;
+                          background: #22c55e;
+                          color: #052e16;
+                          text-decoration: none;
+                          font-weight: 700;
+                          padding: 14px 26px;
+                          border-radius: 10px;
+                        "
+                      >
+                        Complete My Profile
+                      </a>
+
+                    </div>
+
+                    <p style="
+                      margin: 26px 0 0;
+                      color: #64748b;
+                      font-size: 13px;
+                      line-height: 1.6;
+                    ">
+                      Once your profile is complete, these
+                      profile completion reminders will stop
+                      automatically.
+                    </p>
+
+                  </td>
+                </tr>
+
+                <!-- BRANDED SUPPORT FOOTER -->
+
+                <tr>
+                  <td style="
+                    background: #f8fafc;
+                    border-top: 1px solid #e2e8f0;
+                    padding: 26px 30px;
+                  ">
+
+                    <table
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                    >
+
+                      <!-- LOGO -->
+
+                      <tr>
+                        <td style="padding-bottom: 14px;">
+                          <a
+                            href="https://www.freelancehubsa.co.za"
+                            target="_blank"
+                          >
+                            <img
+                              src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+                              alt="Freelance Hub SA"
+                              width="220"
+                              style="
+                                display: block;
+                                width: 220px;
+                                max-width: 100%;
+                                height: auto;
+                                border: 0;
+                              "
+                            />
+                          </a>
+                        </td>
+                      </tr>
+
+                      <!-- TEAM NAME -->
+
+                      <tr>
+                        <td style="
+                          font-size: 14px;
+                          font-weight: bold;
+                          color: #163451;
+                        ">
+                          Freelance Hub SA Support Team
+                        </td>
+                      </tr>
+
+                      <!-- DEPARTMENTS -->
+
+                      <tr>
+                        <td style="
+                          font-size: 12px;
+                          color: #64748b;
+                          padding-top: 5px;
+                        ">
+                          Client Support | Freelancer Assistance |
+                          Business Enquiries
+                        </td>
+                      </tr>
+
+                      <!-- CONTACT DETAILS -->
+
+                      <tr>
+                        <td style="
+                          font-size: 12px;
+                          line-height: 21px;
+                          padding-top: 12px;
+                        ">
+
+                          <strong style="color: #1685c8;">
+                            Email:
+                          </strong>
+
+                          <a
+                            href="mailto:support@freelancehubsa.co.za"
+                            style="
+                              color: #334155;
+                              text-decoration: none;
+                            "
+                          >
+                            support@freelancehubsa.co.za
+                          </a>
+
+                          <br />
+
+                          <strong style="color: #1685c8;">
+                            Website:
+                          </strong>
+
+                          <a
+                            href="https://www.freelancehubsa.co.za"
+                            target="_blank"
+                            style="
+                              color: #1685c8;
+                              text-decoration: none;
+                              font-weight: bold;
+                            "
+                          >
+                            www.freelancehubsa.co.za
+                          </a>
+
+                        </td>
+                      </tr>
+
+                      <!-- BRAND MESSAGE -->
+
+                      <tr>
+                        <td style="
+                          font-size: 11px;
+                          color: #64748b;
+                          padding-top: 12px;
+                          line-height: 17px;
+                        ">
+                          Connecting businesses with skilled
+                          freelancers across South Africa.
+                        </td>
+                      </tr>
+
+                      <!-- SECURITY NOTICE -->
+
+                      <tr>
+                        <td style="
+                          padding-top: 18px;
+                          border-top: 1px solid #e2e8f0;
+                          font-size: 12px;
+                          color: #6b7280;
+                          line-height: 1.6;
+                        ">
+                          This email was sent by Freelance Hub SA.
+
+                          For your security, never send payments
+                          outside the Freelance Hub SA platform.
+                        </td>
+                      </tr>
+
+                    </table>
+
+                  </td>
+                </tr>
+
+              </table>
+
+            </td>
+          </tr>
+        </table>
+
+      </body>
+    </html>
   `;
-
 }
+
 
 // ==================================================
 

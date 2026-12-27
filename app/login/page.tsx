@@ -56,6 +56,29 @@ export default function LoginPage() {
         return;
       }
 
+      // Check whether a welcome-back email should be sent.
+      // Email errors must never prevent a successful login.
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (session?.access_token) {
+          await fetch("/api/auth/welcome-back", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          });
+        }
+      } catch (notificationError) {
+        console.error(
+          "Welcome-back notification request failed:",
+          notificationError
+        );
+      }
+
+      // Update last_seen only after the inactivity check.
       await supabase
         .from("profiles")
         .update({

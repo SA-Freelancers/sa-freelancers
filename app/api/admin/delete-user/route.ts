@@ -420,6 +420,34 @@ export async function POST(
         }
       );
     }
+    /* =====================================================
+   GET USER EMAIL BEFORE DELETION
+   ===================================================== */
+
+const {
+  data: targetAuthData,
+  error: targetAuthError,
+} = await admin.auth.admin.getUserById(id);
+
+if (targetAuthError || !targetAuthData.user) {
+  console.error(
+    "Unable to retrieve target user's Auth details:",
+    targetAuthError
+  );
+
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Unable to retrieve user account details.",
+    },
+    {
+      status: 500,
+    }
+  );
+}
+
+const deletedUserEmail =
+  targetAuthData.user.email;
 
 
     /* =====================================================
@@ -502,6 +530,170 @@ export async function POST(
       );
     }
 
+
+/* =====================================================
+   SEND ACCOUNT DELETION GOODBYE EMAIL
+   ===================================================== */
+
+if (deletedUserEmail) {
+  const resendApiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.RESEND_FROM_EMAIL;
+
+  if (!resendApiKey || !fromEmail) {
+    console.error(
+      "Goodbye email not sent: Resend configuration is missing."
+    );
+  } else {
+    try {
+      const goodbyeEmailResponse = await fetch(
+        "https://api.resend.com/emails",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [deletedUserEmail],
+            subject: "We're sorry to see you go - Freelance Hub SA",
+            reply_to: "support@freelancehubsa.co.za",
+            html: `
+              <div style="
+                font-family: Arial, sans-serif;
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 30px;
+                color: #263238;
+                line-height: 1.6;
+              ">
+
+                <div style="text-align: center; margin-bottom: 25px;">
+                  <img
+                    src="https://www.freelancehubsa.co.za/freelancehubsa-navbar-dark.png"
+                    alt="Freelance Hub SA"
+                    width="190"
+                    style="max-width: 190px; height: auto;"
+                  />
+                </div>
+
+                <h2 style="color: #172554; text-align: center;">
+                  We're Sorry to See You Go
+                </h2>
+
+                <p>
+                  Hello,
+                </p>
+
+                <p>
+                  Your Freelance Hub SA account has been successfully deleted.
+                </p>
+
+                <p>
+                  Thank you for being part of our community.
+                  We appreciate the opportunity to have connected you
+                  with our platform.
+                </p>
+
+                <p>
+                  Although we're sorry to see you leave, we respect
+                  your decision and wish you all the best.
+                </p>
+
+                <p>
+                  If you decide to return in the future, you're always
+                  welcome to join Freelance Hub SA again.
+                </p>
+
+                <div style="text-align: center; margin: 30px 0;">
+                  <a
+                    href="https://www.freelancehubsa.co.za"
+                    style="
+                      display: inline-block;
+                      background-color: #1685C8;
+                      color: #ffffff;
+                      padding: 14px 28px;
+                      text-decoration: none;
+                      border-radius: 6px;
+                      font-weight: bold;
+                    "
+                  >
+                    Visit Freelance Hub SA
+                  </a>
+                </div>
+
+                <hr style="
+                  border: none;
+                  border-top: 1px solid #e5e7eb;
+                  margin: 30px 0 20px;
+                " />
+
+                <div style="text-align: center;">
+
+                  <p style="font-weight: bold; margin-bottom: 5px;">
+                    Freelance Hub SA Support Team
+                  </p>
+
+                  <p style="font-size: 13px; color: #64748b;">
+                    Client Support | Freelancer Assistance | Business Enquiries
+                  </p>
+
+                  <p style="font-size: 13px;">
+                    <a
+                      href="mailto:support@freelancehubsa.co.za"
+                      style="color: #1685C8; text-decoration: none;"
+                    >
+                      support@freelancehubsa.co.za
+                    </a>
+                  </p>
+
+                  <p style="font-size: 13px;">
+                    <a
+                      href="https://www.freelancehubsa.co.za"
+                      style="color: #1685C8; text-decoration: none;"
+                    >
+                      www.freelancehubsa.co.za
+                    </a>
+                  </p>
+
+                  <p style="font-size: 12px; color: #64748b;">
+                    Connecting businesses with skilled freelancers across South Africa.
+                  </p>
+
+                  <p style="
+                    font-size: 11px;
+                    color: #94a3b8;
+                    line-height: 1.6;
+                    margin-top: 20px;
+                  ">
+                    This email was sent by Freelance Hub SA.
+                    For your security, never send payments outside
+                    the Freelance Hub SA platform.
+                  </p>
+
+                </div>
+              </div>
+            `,
+          }),
+        }
+      );
+
+      if (!goodbyeEmailResponse.ok) {
+        const resendError = await goodbyeEmailResponse.text();
+
+        console.error(
+          "Goodbye email delivery failed:",
+          resendError
+        );
+      }
+    } catch (emailError) {
+      console.error(
+        "Unexpected goodbye email error:",
+        emailError
+      );
+    }
+  }
+}
 
     /* =====================================================
        SUCCESS
