@@ -18,7 +18,9 @@ import {
 type SenderType =
   | "support"
   | "billing"
-  | "security";
+  | "security"
+  | "community"
+  | "info";
 
 type SendResult = {
   success?: boolean;
@@ -280,8 +282,40 @@ export default function AdminEmailPage() {
   const [inboxError, setInboxError] = useState("");
   const [inboxMailbox, setInboxMailbox] = useState("");
   const [inboxTotal, setInboxTotal] = useState(0);
+  const [inboxMailboxKey, setInboxMailboxKey] =
+    useState<SenderType>("support");
   const [selectedInboxEmail, setSelectedInboxEmail] =
     useState<InboxEmail | null>(null);
+
+  const inboxRequestRef = useRef(0);
+
+  const mailboxDetails: Record<SenderType, { label: string; email: string; name: string }> = {
+    support: {
+      label: "Support",
+      email: "support@freelancehubsa.co.za",
+      name: "Freelance Hub SA Support",
+    },
+    billing: {
+      label: "Billing",
+      email: "billing@freelancehubsa.co.za",
+      name: "Freelance Hub SA Billing",
+    },
+    security: {
+      label: "Security",
+      email: "security@freelancehubsa.co.za",
+      name: "Freelance Hub SA Security",
+    },
+    community: {
+      label: "Community",
+      email: "community@freelancehubsa.co.za",
+      name: "Freelance Hub SA Community",
+    },
+    info: {
+      label: "Info",
+      email: "info@freelancehubsa.co.za",
+      name: "Freelance Hub SA Information",
+    },
+  };
 
   // ==================================================
   // RECIPIENT SEARCH
@@ -1067,14 +1101,29 @@ export default function AdminEmailPage() {
       return "Security";
     }
 
+    if (
+      email ===
+      "community@freelancehubsa.co.za"
+    ) {
+      return "Community";
+    }
+
+    if (
+      email ===
+      "info@freelancehubsa.co.za"
+    ) {
+      return "Info";
+    }
+
     return email;
   }
 
   // ==================================================
-  // LOAD SUPPORT INBOX
+  // LOAD SELECTED INBOX
   // ==================================================
 
   const loadSupportInbox = useCallback(async () => {
+    const requestId = ++inboxRequestRef.current;
     setInboxLoading(true);
     setInboxError("");
 
@@ -1083,17 +1132,28 @@ export default function AdminEmailPage() {
         await supabase.auth.getSession();
 
       if (sessionError || !sessionData.session) {
-        setInboxError("Please login again.");
+        if (requestId === inboxRequestRef.current) {
+          setInboxError("Please login again.");
+          setInboxEmails([]);
+        }
         return;
       }
 
-      const response = await fetch("/api/admin/email-inbox?limit=30", {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${sessionData.session.access_token}`,
-        },
-        cache: "no-store",
+      const params = new URLSearchParams({
+        mailbox: inboxMailboxKey,
+        limit: "30",
       });
+
+      const response = await fetch(
+        `/api/admin/email-inbox?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+          cache: "no-store",
+        },
+      );
 
       const text = await response.text();
       let result: InboxResult = {};
@@ -1101,28 +1161,42 @@ export default function AdminEmailPage() {
       try {
         result = text ? JSON.parse(text) : {};
       } catch {
-        setInboxError(
-          `The server returned an invalid response (${response.status}).`,
-        );
+        if (requestId === inboxRequestRef.current) {
+          setInboxError(
+            `The server returned an invalid response (${response.status}).`,
+          );
+          setInboxEmails([]);
+        }
+        return;
+      }
+
+      if (requestId !== inboxRequestRef.current) {
         return;
       }
 
       if (!response.ok || !result.success) {
-        setInboxError(result.error || "Unable to load support inbox.");
+        setInboxError(result.error || `Unable to load ${mailboxDetails[inboxMailboxKey].label.toLowerCase()} inbox.`);
         setInboxEmails([]);
+        setInboxMailbox("");
+        setInboxTotal(0);
         return;
       }
 
       setInboxEmails(result.emails || []);
-      setInboxMailbox(result.mailbox || "");
+      setInboxMailbox(result.mailbox || mailboxDetails[inboxMailboxKey].email);
       setInboxTotal(result.totalMessages || 0);
     } catch (loadError) {
-      console.error("Admin support inbox error:", loadError);
-      setInboxError("Unable to connect to the support mailbox.");
+      console.error("Admin email inbox error:", loadError);
+      if (requestId === inboxRequestRef.current) {
+        setInboxError("Unable to connect to the selected mailbox.");
+        setInboxEmails([]);
+      }
     } finally {
-      setInboxLoading(false);
+      if (requestId === inboxRequestRef.current) {
+        setInboxLoading(false);
+      }
     }
-  }, []);
+  }, [inboxMailboxKey]);
 
   useEffect(() => {
     void loadSupportInbox();
@@ -1209,13 +1283,38 @@ export default function AdminEmailPage() {
 
       <section style={inboxSection}>
         <div style={historyHeader}>
-          <div>
-            <p style={eyebrow}>CUSTOMER SUPPORT</p>
-            <h2 style={{ margin: "4px 0 6px" }}>Support Inbox</h2>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <p style={eyebrow}>ADMINISTRATION · EMAIL</p>
+            <h2 style={{ margin: "4px 0 6px" }}>
+              {mailboxDetails[inboxMailboxKey].label} Inbox
+            </h2>
             <p style={{ margin: 0, opacity: 0.65, fontSize: 14 }}>
-              Incoming messages received by {inboxMailbox || "support@freelancehubsa.co.za"}.
+              Incoming messages received by {inboxMailbox || mailboxDetails[inboxMailboxKey].email}.
               {inboxTotal > 0 ? ` ${inboxTotal} message(s) in the mailbox.` : ""}
             </p>
+            <label style={{ ...label, marginTop: 14 }} htmlFor="admin-email-mailbox">
+              Select mailbox
+            </label>
+            <select
+              id="admin-email-mailbox"
+              value={inboxMailboxKey}
+              onChange={(event) => {
+                const nextMailbox = event.target.value as SenderType;
+                setInboxMailboxKey(nextMailbox);
+                setSelectedInboxEmail(null);
+                setInboxEmails([]);
+                setInboxMailbox("");
+                setInboxTotal(0);
+                setInboxError("");
+              }}
+              style={{ ...input, maxWidth: 440 }}
+            >
+              <option value="support">Support — support@freelancehubsa.co.za</option>
+              <option value="billing">Billing — billing@freelancehubsa.co.za</option>
+              <option value="security">Security — security@freelancehubsa.co.za</option>
+              <option value="community">Community — community@freelancehubsa.co.za</option>
+              <option value="info">Info — info@freelancehubsa.co.za</option>
+            </select>
           </div>
           <button
             type="button"
@@ -1231,7 +1330,7 @@ export default function AdminEmailPage() {
 
         <div style={historyCard}>
           {inboxLoading && inboxEmails.length === 0 ? (
-            <div style={historyEmpty}>Connecting to support mailbox...</div>
+            <div style={historyEmpty}>Connecting to {mailboxDetails[inboxMailboxKey].label.toLowerCase()} mailbox...</div>
           ) : inboxEmails.length === 0 ? (
             <div style={historyEmpty}>
               {inboxError
@@ -1341,7 +1440,7 @@ export default function AdminEmailPage() {
                   setRecipientName(selectedInboxEmail.fromName);
                   setRecipientEmail(selectedInboxEmail.fromEmail);
                   setRecipientSearch(selectedInboxEmail.fromEmail);
-                  setSenderType("support");
+                  setSenderType(inboxMailboxKey);
                   setSubject(
                     selectedInboxEmail.subject.toLowerCase().startsWith("re:")
                       ? selectedInboxEmail.subject
@@ -1669,6 +1768,14 @@ export default function AdminEmailPage() {
               SA Security —
               security@freelancehubsa.co.za
             </option>
+
+            <option value="community">
+              Freelance Hub SA Community — community@freelancehubsa.co.za
+            </option>
+
+            <option value="info">
+              Freelance Hub SA Information — info@freelancehubsa.co.za
+            </option>
           </select>
         </div>
 
@@ -1777,13 +1884,7 @@ export default function AdminEmailPage() {
           </span>
 
           <strong>
-            {senderType ===
-            "support"
-              ? "Freelance Hub SA Support <support@freelancehubsa.co.za>"
-              : senderType ===
-                "billing"
-              ? "Freelance Hub SA Billing <billing@freelancehubsa.co.za>"
-              : "Freelance Hub SA Security <security@freelancehubsa.co.za>"}
+            {`${mailboxDetails[senderType].name} <${mailboxDetails[senderType].email}>`}
           </strong>
         </div>
 

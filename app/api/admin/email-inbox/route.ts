@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { ImapFlow } from "imapflow";
@@ -6,9 +7,42 @@ import { simpleParser } from "mailparser";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type MailboxKey =
+  | "support"
+  | "billing"
+  | "security"
+  | "community"
+  | "info";
+
 type ParsedAddress = {
   name?: string;
   address?: string;
+};
+
+const mailboxEnv: Record<
+  MailboxKey,
+  { email: string; password: string }
+> = {
+  support: {
+    email: process.env.SUPPORT_EMAIL || "support@freelancehubsa.co.za",
+    password: process.env.SUPPORT_EMAIL_PASSWORD || "",
+  },
+  billing: {
+    email: process.env.BILLING_EMAIL || "billing@freelancehubsa.co.za",
+    password: process.env.BILLING_EMAIL_PASSWORD || "",
+  },
+  security: {
+    email: process.env.SECURITY_EMAIL || "security@freelancehubsa.co.za",
+    password: process.env.SECURITY_EMAIL_PASSWORD || "",
+  },
+  community: {
+    email: process.env.COMMUNITY_EMAIL || "community@freelancehubsa.co.za",
+    password: process.env.COMMUNITY_EMAIL_PASSWORD || "",
+  },
+  info: {
+    email: process.env.INFO_EMAIL || "info@freelancehubsa.co.za",
+    password: process.env.INFO_EMAIL_PASSWORD || "",
+  },
 };
 
 function safeDate(value: Date | string | undefined): string | null {
@@ -18,24 +52,29 @@ function safeDate(value: Date | string | undefined): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
+function isMailboxKey(value: string): value is MailboxKey {
+  return [
+    "support",
+    "billing",
+    "security",
+    "community",
+    "info",
+  ].includes(value);
+}
+
 export async function GET(request: NextRequest) {
   let client: ImapFlow | null = null;
   let mailboxLock: { release: () => void } | null = null;
 
   try {
-    // Verify required server configuration.
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const email = process.env.SUPPORT_EMAIL;
-    const password = process.env.SUPPORT_EMAIL_PASSWORD;
     const host = process.env.SUPPORT_IMAP_HOST;
     const port = Number(process.env.SUPPORT_IMAP_PORT || 993);
 
     if (
       !supabaseUrl ||
       !serviceRoleKey ||
-      !email ||
-      !password ||
       !host ||
       !Number.isInteger(port) ||
       port < 1 ||
@@ -44,13 +83,39 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "Support mailbox server configuration is incomplete.",
+          error: "Inbox server configuration is incomplete.",
         },
         { status: 500 },
       );
     }
 
-    // Require a valid logged-in administrator.
+    // Only allow the five configured mailbox keys.
+    const requestedMailbox =
+      request.nextUrl.searchParams.get("mailbox") || "support";
+
+    if (!isMailboxKey(requestedMailbox)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Invalid mailbox selection.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const { email, password } = mailboxEnv[requestedMailbox];
+
+    if (!email || !password) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Selected mailbox configuration is incomplete.",
+        },
+        { status: 500 },
+      );
+    }
+
+    // Verify administrator session.
     const authorization = request.headers.get("authorization");
 
     if (!authorization?.startsWith("Bearer ")) {
@@ -60,7 +125,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const accessToken = authorization.slice("Bearer ".length).trim();
+    const accessToken = authorization
+      .slice("Bearer ".length)
+      .trim();
 
     if (!accessToken) {
       return NextResponse.json(
@@ -104,10 +171,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Limit each request to a reasonable number of recent messages.
     const requestedLimit = Number(
       request.nextUrl.searchParams.get("limit") || 30,
     );
+
     const limit = Number.isFinite(requestedLimit)
       ? Math.min(50, Math.max(1, Math.floor(requestedLimit)))
       : 30;
@@ -117,10 +184,10 @@ export async function GET(request: NextRequest) {
       port,
       secure: true,
       auth: {
-  user: email,
-  pass: password,
-  loginMethod: "AUTH=LOGIN",
-},
+        user: email,
+        pass: password,
+        loginMethod: "AUTH=LOGIN",
+      },
       logger: false,
       socketTimeout: 20_000,
       greetingTimeout: 15_000,
@@ -134,7 +201,6 @@ export async function GET(request: NextRequest) {
       messages: true,
     });
 
-    // ImapFlow may return false if the mailbox status cannot be obtained.
     if (!mailboxStatus) {
       throw new Error("Unable to read INBOX mailbox status.");
     }
@@ -146,6 +212,7 @@ export async function GET(request: NextRequest) {
         {
           success: true,
           mailbox: email,
+          mailboxKey: requestedMailbox,
           totalMessages: 0,
           returned: 0,
           emails: [],
@@ -154,7 +221,6 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Fetch only the newest messages by sequence number.
     const firstSequence = Math.max(1, totalMessages - limit + 1);
     const sequenceRange = `${firstSequence}:*`;
 
@@ -181,7 +247,6 @@ export async function GET(request: NextRequest) {
 
       const parsed = await simpleParser(message.source);
 
-      // mailparser types these fields as either one AddressObject or an array.
       const fromObjects = parsed.from
         ? Array.isArray(parsed.from)
           ? parsed.from
@@ -196,8 +261,8 @@ export async function GET(request: NextRequest) {
 
       const parsedFrom = fromObjects
         .flatMap((item) => item.value || [])[0] as
-        | ParsedAddress
-        | undefined;
+          | ParsedAddress
+          | undefined;
 
       const fromName =
         parsedFrom?.name?.trim() ||
@@ -237,7 +302,6 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Newest first. The API does not alter mailbox flags or messages.
     emails.sort((a, b) => {
       const aTime = a.date ? new Date(a.date).getTime() : 0;
       const bTime = b.date ? new Date(b.date).getTime() : 0;
@@ -248,6 +312,7 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         mailbox: email,
+        mailboxKey: requestedMailbox,
         totalMessages,
         returned: emails.length,
         emails,
@@ -258,13 +323,13 @@ export async function GET(request: NextRequest) {
       },
     );
   } catch (error) {
-    console.error("Admin support inbox error:", error);
+    console.error("Admin email inbox error:", error);
 
     return NextResponse.json(
       {
         success: false,
         error:
-          "Unable to retrieve support emails. Check the mailbox settings and server connection.",
+          "Unable to retrieve emails from the selected mailbox. Check its settings and server connection.",
       },
       { status: 500 },
     );
@@ -272,7 +337,7 @@ export async function GET(request: NextRequest) {
     try {
       mailboxLock?.release();
     } catch {
-      // Ignore lock-release errors while closing the connection.
+      // Ignore lock-release errors.
     }
 
     if (client) {

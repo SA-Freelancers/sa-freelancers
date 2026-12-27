@@ -13,7 +13,9 @@ export const runtime = "nodejs";
 type SenderType =
   | "support"
   | "billing"
-  | "security";
+  | "security"
+  | "community"
+  | "info";
 
 const senderMap: Record<
   SenderType,
@@ -35,6 +37,16 @@ const senderMap: Record<
   security: {
     email: "security@freelancehubsa.co.za",
     name: "Freelance Hub SA Security",
+  },
+
+  community: {
+    email: "community@freelancehubsa.co.za",
+    name: "Freelance Hub SA Community",
+  },
+
+  info: {
+    email: "info@freelancehubsa.co.za",
+    name: "Freelance Hub SA Information",
   },
 };
 
@@ -237,7 +249,10 @@ export async function POST(
 
     if (
       !senderType ||
-      !senderMap[senderType]
+      !Object.prototype.hasOwnProperty.call(
+        senderMap,
+        senderType
+      )
     ) {
       return NextResponse.json(
         {
@@ -433,13 +448,13 @@ export async function POST(
               </strong>
 
               <a
-                href="mailto:support@freelancehubsa.co.za"
+                href="mailto:${sender.email}"
                 style="
                   color: #334155;
                   text-decoration: none;
                 "
               >
-                support@freelancehubsa.co.za
+                ${sender.email}
               </a>
 
               <br />
