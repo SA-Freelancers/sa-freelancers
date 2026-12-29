@@ -1448,7 +1448,7 @@ export default function AdminEmailPage() {
                   );
                   setMessage("");
                   setSelectedInboxEmail(null);
-                  setSuccess("Recipient and subject copied into the email form. Select a registered user to send using the existing email workflow.");
+                  setSuccess("Recipient and subject copied into the email form. You can send directly to this external address.");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
               >
@@ -1504,23 +1504,12 @@ export default function AdminEmailPage() {
                 onChange={(
                   event
                 ) => {
-                  setRecipientSearch(
-                    event
-                      .target
-                      .value
-                  );
-
-                  setRecipientUserId(
-                    ""
-                  );
-
-                  setRecipientName(
-                    ""
-                  );
-
-                  setRecipientEmail(
-                    ""
-                  );
+                  const value = event.target.value;
+                  setRecipientSearch(value);
+                  setRecipientUserId("");
+                  setRecipientName("");
+                  // Allow a manually entered external email address.
+                  setRecipientEmail(value.trim());
 
                   setError("");
                 }}
@@ -1534,7 +1523,7 @@ export default function AdminEmailPage() {
                     );
                   }
                 }}
-                placeholder="Search client or freelancer..."
+                placeholder="Enter any email address or search a platform user..."
                 autoComplete="off"
                 style={
                   input
@@ -1631,13 +1620,7 @@ export default function AdminEmailPage() {
                   helpText
                 }
               >
-                Type at least
-                two letters
-                from the
-                user&apos;s
-                name, email
-                address or
-                role.
+                Enter an external email address directly, or choose a matching registered client or freelancer from the suggestions.
               </p>
             </div>
           ) : (
@@ -1902,20 +1885,20 @@ export default function AdminEmailPage() {
             }
             disabled={
               sending ||
-              !recipientUserId
+              !recipientEmail.trim()
             }
             style={{
               ...sendButton,
 
               opacity:
                 sending ||
-                !recipientUserId
+                !recipientEmail.trim()
                   ? 0.6
                   : 1,
 
               cursor:
                 sending ||
-                !recipientUserId
+                !recipientEmail.trim()
                   ? "not-allowed"
                   : "pointer",
             }}
