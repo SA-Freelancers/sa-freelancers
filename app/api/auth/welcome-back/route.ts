@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
@@ -192,6 +191,22 @@ export async function POST(request: NextRequest) {
       subject: "Welcome Back to Freelance Hub SA!",
       replyTo: "support@freelancehubsa.co.za",
       html: `
+        <style>
+          .email-logo-dark {
+            display: none !important;
+          }
+
+          @media (prefers-color-scheme: dark) {
+            .email-logo-light {
+              display: none !important;
+            }
+
+            .email-logo-dark {
+              display: block !important;
+            }
+          }
+        </style>
+
         <div style="
           font-family: Arial, sans-serif;
           max-width: 600px;
@@ -202,11 +217,31 @@ export async function POST(request: NextRequest) {
         ">
 
           <div style="text-align: center; margin-bottom: 25px;">
+
             <img
-              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
+              class="email-logo-light"
+              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-light.png"
               alt="Freelance Hub SA"
               width="190"
-              style="max-width: 190px; height: auto;"
+              style="
+                display: block;
+                max-width: 190px;
+                height: auto;
+                margin: 0 auto;
+              "
+            />
+
+            <img
+              class="email-logo-dark"
+              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-dark.png"
+              alt="Freelance Hub SA"
+              width="190"
+              style="
+                display: none;
+                max-width: 190px;
+                height: auto;
+                margin: 0 auto;
+              "
             />
           </div>
 

@@ -61,6 +61,21 @@ export async function sendPayoutEmail({
           name="viewport"
           content="width=device-width, initial-scale=1.0"
         />
+        <style>
+          .email-logo-dark {
+            display: none !important;
+          }
+
+          @media (prefers-color-scheme: dark) {
+            .email-logo-light {
+              display: none !important;
+            }
+
+            .email-logo-dark {
+              display: block !important;
+            }
+          }
+        </style>
         <title>Freelance Hub SA Payout Confirmation</title>
       </head>
 
@@ -300,11 +315,25 @@ export async function sendPayoutEmail({
                             target="_blank"
                           >
                             <img
-                              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
+                              class="email-logo-light"
+                              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-light.png"
                               alt="Freelance Hub SA"
                               width="220"
                               style="
                                 display: block;
+                                width: 220px;
+                                max-width: 100%;
+                                height: auto;
+                                border: 0;
+                              "
+                            />
+                            <img
+                              class="email-logo-dark"
+                              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-dark.png"
+                              alt="Freelance Hub SA"
+                              width="220"
+                              style="
+                                display: none;
                                 width: 220px;
                                 max-width: 100%;
                                 height: auto;

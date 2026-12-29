@@ -559,6 +559,22 @@ if (deletedUserEmail) {
             subject: "We're sorry to see you go - Freelance Hub SA",
             reply_to: "support@freelancehubsa.co.za",
             html: `
+              <style>
+                .email-logo-dark {
+                  display: none !important;
+                }
+
+                @media (prefers-color-scheme: dark) {
+                  .email-logo-light {
+                    display: none !important;
+                  }
+
+                  .email-logo-dark {
+                    display: block !important;
+                  }
+                }
+              </style>
+
               <div style="
                 font-family: Arial, sans-serif;
                 max-width: 600px;
@@ -570,10 +586,19 @@ if (deletedUserEmail) {
 
                 <div style="text-align: center; margin-bottom: 25px;">
                   <img
-                    src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo.png"
+                    class="email-logo-light"
+                    src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-light.png"
                     alt="Freelance Hub SA"
                     width="190"
-                    style="max-width: 190px; height: auto;"
+                    style="display: block; max-width: 190px; height: auto; margin: 0 auto;"
+                  />
+
+                  <img
+                    class="email-logo-dark"
+                    src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-dark.png"
+                    alt="Freelance Hub SA"
+                    width="190"
+                    style="display: none; max-width: 190px; height: auto; margin: 0 auto;"
                   />
                 </div>
 
