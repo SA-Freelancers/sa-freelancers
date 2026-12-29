@@ -44,11 +44,6 @@ export default function Navbar() {
   ] = useState(false);
 
   const [
-    darkMode,
-    setDarkMode,
-  ] = useState(true);
-
-  const [
     user,
     setUser,
   ] = useState<NavbarUser>(
@@ -88,61 +83,6 @@ export default function Navbar() {
 
   useEffect(() => {
     let mounted = true;
-
-    const applySavedTheme =
-      () => {
-        try {
-          const savedTheme =
-            localStorage.getItem(
-              "theme"
-            );
-
-          const shouldUseDark =
-            savedTheme !==
-            "light";
-
-          if (shouldUseDark) {
-            document.documentElement.classList.add(
-              "dark"
-            );
-
-            document.body.classList.add(
-              "dark"
-            );
-          } else {
-            document.documentElement.classList.remove(
-              "dark"
-            );
-
-            document.body.classList.remove(
-              "dark"
-            );
-          }
-
-          if (mounted) {
-            setDarkMode(
-              shouldUseDark
-            );
-          }
-        } catch (error) {
-          console.error(
-            "Theme loading error:",
-            error
-          );
-
-          document.documentElement.classList.add(
-            "dark"
-          );
-
-          document.body.classList.add(
-            "dark"
-          );
-
-          if (mounted) {
-            setDarkMode(true);
-          }
-        }
-      };
 
     const loadInitialUser =
       async () => {
@@ -227,8 +167,6 @@ export default function Navbar() {
           }
         }
       };
-
-    applySavedTheme();
 
     void loadInitialUser();
 
@@ -545,49 +483,6 @@ export default function Navbar() {
         "/dashboard"
       );
     };
-
-  // ==================================================
-  // THEME
-  // ==================================================
-
-  const toggleDarkMode =
-    () => {
-      const newMode =
-        !darkMode;
-
-      setDarkMode(
-        newMode
-      );
-
-      if (newMode) {
-        document.documentElement.classList.add(
-          "dark"
-        );
-
-        document.body.classList.add(
-          "dark"
-        );
-
-        localStorage.setItem(
-          "theme",
-          "dark"
-        );
-      } else {
-        document.documentElement.classList.remove(
-          "dark"
-        );
-
-        document.body.classList.remove(
-          "dark"
-        );
-
-        localStorage.setItem(
-          "theme",
-          "light"
-        );
-      }
-    };
-
   // ==================================================
   // LOGOUT
   // ==================================================
@@ -714,8 +609,8 @@ export default function Navbar() {
           }
         >
           {menuOpen
-            ? "✕"
-            : "☰"}
+            ? "âœ•"
+            : "â˜°"}
         </button>
 
         {/* NAVIGATION */}
@@ -870,29 +765,7 @@ export default function Navbar() {
               </Link>
             )}
 
-          {/* THEME */}
 
-          <button
-            type="button"
-            onClick={
-              toggleDarkMode
-            }
-            className="navbar-dark-btn"
-            aria-label={
-              darkMode
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-            }
-            title={
-              darkMode
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-            }
-          >
-            {darkMode
-              ? "☀️"
-              : "🌙"}
-          </button>
 
           {/* AUTH AREA */}
 
@@ -916,7 +789,7 @@ export default function Navbar() {
                 className="navbar-notification"
                 aria-label={`Notifications: ${notificationCount} unread`}
               >
-                🔔
+                ðŸ””
 
                 {notificationCount >
                   0 && (
@@ -989,7 +862,7 @@ export default function Navbar() {
                         }}
                       >
                         <span>
-                          👤
+                          ðŸ‘¤
                         </span>
 
                         <span>
@@ -1003,7 +876,7 @@ export default function Navbar() {
                                 "auto",
                             }}
                           >
-                            ✓
+                            âœ“
                           </span>
                         )}
                       </button>
@@ -1033,7 +906,7 @@ export default function Navbar() {
                         }}
                       >
                         <span>
-                          🛡️
+                          ðŸ›¡ï¸
                         </span>
 
                         <span>
@@ -1047,7 +920,7 @@ export default function Navbar() {
                                 "auto",
                             }}
                           >
-                            ✓
+                            âœ“
                           </span>
                         )}
                       </button>

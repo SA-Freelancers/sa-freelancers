@@ -1,16 +1,11 @@
+
 import VersionRefresh from "./components/VersionRefresh";
 import WhatsAppButton from "./components/WhatsAppButton";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import InactivityLogout from "./components/InactivityLogout";
 
-import type {
-  ReactNode,
-} from "react";
-
-import type {
-  Metadata,
-  Viewport,
-} from "next";
+import type { ReactNode } from "react";
+import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
@@ -18,17 +13,10 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
 export const metadata: Metadata = {
-  metadataBase:
-    new URL(
-      "https://www.freelancehubsa.co.za"
-    ),
-
-  title:
-    "Freelance Hub SA",
-
+  metadataBase: new URL("https://www.freelancehubsa.co.za"),
+  title: "Freelance Hub SA",
   description:
     "South Africa's trusted freelance marketplace. Find freelancers, hire talent, post jobs, manage contracts and grow your business.",
-
   icons: {
     icon: [
       {
@@ -37,12 +25,8 @@ export const metadata: Metadata = {
         type: "image/png",
       },
     ],
-
-    shortcut:
-      "/icon.png",
-
-    apple:
-      "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
   },
 };
 
@@ -61,34 +45,19 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className="dark"
-      suppressHydrationWarning
-    >
+    <html lang="en" className="dark">
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function () {
-                try {
-                  var savedTheme =
-                    localStorage.getItem("theme");
+                document.documentElement.classList.add("dark");
+                document.documentElement.style.colorScheme = "dark";
 
-                  /*
-                   * First visit defaults to DARK.
-                   * Existing saved preference is respected.
-                   */
-                  if (savedTheme === "light") {
-                    document.documentElement
-                      .classList.remove("dark");
-                  } else {
-                    document.documentElement
-                      .classList.add("dark");
-                  }
+                try {
+                  localStorage.setItem("theme", "dark");
                 } catch (error) {
-                  document.documentElement
-                    .classList.add("dark");
+                  // Dark mode remains active even if storage is unavailable.
                 }
               })();
             `,
@@ -96,11 +65,9 @@ export default function RootLayout({
         />
       </head>
 
-      <body>
+      <body className="dark">
         <GoogleAnalytics />
-
         <VersionRefresh />
-
         <InactivityLogout />
 
         <Navbar />
