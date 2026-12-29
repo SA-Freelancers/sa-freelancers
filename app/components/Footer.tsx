@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import {
   FaWhatsapp,
@@ -6,6 +7,14 @@ import {
 } from "react-icons/fa";
 
 export default function Footer() {
+  const contactEmails = [
+    { label: "Support", email: "support@freelancehubsa.co.za", icon: "📧" },
+    { label: "Billing", email: "billing@freelancehubsa.co.za", icon: "💳" },
+    { label: "Security", email: "security@freelancehubsa.co.za", icon: "🔒" },
+    { label: "Community", email: "community@freelancehubsa.co.za", icon: "👥" },
+    { label: "General Enquiries", email: "info@freelancehubsa.co.za", icon: "ℹ️" },
+  ];
+
   return (
     <footer className="site-footer">
       <div className="site-footer-content">
@@ -18,11 +27,20 @@ export default function Footer() {
           </p>
 
           <div style={{ marginTop: "20px" }}>
-            <p>📧 support@freelancehubsa.co.za</p>
-
-            <p>💳 billing@freelancehubsa.co.za</p>
-
-            <p>🔒 security@freelancehubsa.co.za</p>
+            {contactEmails.map((contact) => (
+              <p key={contact.email}>
+                {contact.icon}{" "}
+                <a
+                  href={`mailto:${contact.email}`}
+                  style={{
+                    color: "inherit",
+                    textDecoration: "none",
+                  }}
+                >
+                  {contact.email}
+                </a>
+              </p>
+            ))}
 
             <div
               style={{
@@ -90,7 +108,6 @@ export default function Footer() {
         <div className="footer-links">
           <div>
             <h3>Platform</h3>
-
             <Link href="/">Home</Link>
             <Link href="/search">Marketplace</Link>
             <Link href="/dashboard">Dashboard</Link>
@@ -100,7 +117,6 @@ export default function Footer() {
 
           <div>
             <h3>Account</h3>
-
             <Link href="/login">Login</Link>
             <Link href="/register">Register</Link>
             <Link href="/register">Become a Freelancer</Link>
@@ -108,7 +124,6 @@ export default function Footer() {
 
           <div>
             <h3>Resources</h3>
-
             <Link href="/about">About Us</Link>
             <Link href="/faq">FAQ</Link>
             <Link href="/safety">Trust & Safety</Link>
