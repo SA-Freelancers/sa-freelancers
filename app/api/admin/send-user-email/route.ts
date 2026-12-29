@@ -337,22 +337,6 @@ export async function POST(
     // ==================================================
 
     const html = `
-      <style>
-        .email-logo-dark {
-          display: none !important;
-        }
-
-        @media (prefers-color-scheme: dark) {
-          .email-logo-light {
-            display: none !important;
-          }
-
-          .email-logo-dark {
-            display: block !important;
-          }
-        }
-      </style>
-
       <div style="
         font-family: Arial, Helvetica, sans-serif;
         max-width: 680px;
@@ -407,39 +391,14 @@ export async function POST(
               <a
                 href="https://www.freelancehubsa.co.za"
                 target="_blank"
-                style="text-decoration: none;"
+                style="display: inline-block; background-color: #ffffff; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; text-decoration: none;"
               >
 
                 <img
-                  class="email-logo-light"
                   src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-light.png"
                   alt="Freelance Hub SA"
                   width="300"
-                  style="
-                    display: block;
-                    width: 300px;
-                    max-width: 100%;
-                    height: auto;
-                    border: 0;
-                    outline: none;
-                    text-decoration: none;
-                  "
-                />
-
-                <img
-                  class="email-logo-dark"
-                  src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-dark.png"
-                  alt="Freelance Hub SA"
-                  width="300"
-                  style="
-                    display: none;
-                    width: 300px;
-                    max-width: 100%;
-                    height: auto;
-                    border: 0;
-                    outline: none;
-                    text-decoration: none;
-                  "
+                  style="display: block; width: 300px; max-width: 100%; height: auto; border: 0; outline: none; text-decoration: none;"
                 />
               </a>
             </td>

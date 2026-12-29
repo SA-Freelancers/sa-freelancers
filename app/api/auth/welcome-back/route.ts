@@ -191,23 +191,7 @@ export async function POST(request: NextRequest) {
       subject: "Welcome Back to Freelance Hub SA!",
       replyTo: "support@freelancehubsa.co.za",
       html: `
-        <style>
-          .email-logo-dark {
-            display: none !important;
-          }
-
-          @media (prefers-color-scheme: dark) {
-            .email-logo-light {
-              display: none !important;
-            }
-
-            .email-logo-dark {
-              display: block !important;
-            }
-          }
-        </style>
-
-        <div style="
+<div style="
           font-family: Arial, sans-serif;
           max-width: 600px;
           margin: 0 auto;
@@ -218,31 +202,14 @@ export async function POST(request: NextRequest) {
 
           <div style="text-align: center; margin-bottom: 25px;">
 
-            <img
-              class="email-logo-light"
-              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-light.png"
-              alt="Freelance Hub SA"
-              width="190"
-              style="
-                display: block;
-                max-width: 190px;
-                height: auto;
-                margin: 0 auto;
-              "
-            />
-
-            <img
-              class="email-logo-dark"
-              src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-dark.png"
-              alt="Freelance Hub SA"
-              width="190"
-              style="
-                display: none;
-                max-width: 190px;
-                height: auto;
-                margin: 0 auto;
-              "
-            />
+            <div style="display: inline-block; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px;">
+              <img
+                src="https://www.freelancehubsa.co.za/freelancehubsa-email-logo-light.png"
+                alt="Freelance Hub SA"
+                width="190"
+                style="display: block; width: 190px; max-width: 100%; height: auto; border: 0; margin: 0 auto;"
+              />
+            </div>
           </div>
 
           <h2 style="color: #172554; text-align: center;">
