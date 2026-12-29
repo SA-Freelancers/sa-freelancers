@@ -1,4 +1,3 @@
-
 import VersionRefresh from "./components/VersionRefresh";
 import WhatsAppButton from "./components/WhatsAppButton";
 import GoogleAnalytics from "./components/GoogleAnalytics";
@@ -46,25 +45,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                document.documentElement.classList.add("dark");
-                document.documentElement.style.colorScheme = "dark";
-
-                try {
-                  localStorage.setItem("theme", "dark");
-                } catch (error) {
-                  // Dark mode remains active even if storage is unavailable.
-                }
-              })();
-            `,
-          }}
-        />
-      </head>
-
       <body className="dark">
         <GoogleAnalytics />
         <VersionRefresh />

@@ -84,6 +84,7 @@ export default function Navbar() {
   useEffect(() => {
     let mounted = true;
 
+
     const loadInitialUser =
       async () => {
         try {
@@ -167,6 +168,7 @@ export default function Navbar() {
           }
         }
       };
+
 
     void loadInitialUser();
 
@@ -483,6 +485,8 @@ export default function Navbar() {
         "/dashboard"
       );
     };
+
+
   // ==================================================
   // LOGOUT
   // ==================================================
@@ -609,8 +613,8 @@ export default function Navbar() {
           }
         >
           {menuOpen
-            ? "âœ•"
-            : "â˜°"}
+            ? "✕"
+            : "☰"}
         </button>
 
         {/* NAVIGATION */}
@@ -766,7 +770,6 @@ export default function Navbar() {
             )}
 
 
-
           {/* AUTH AREA */}
 
           {!authReady ? (
@@ -789,7 +792,7 @@ export default function Navbar() {
                 className="navbar-notification"
                 aria-label={`Notifications: ${notificationCount} unread`}
               >
-                ðŸ””
+                🔔
 
                 {notificationCount >
                   0 && (
@@ -862,7 +865,7 @@ export default function Navbar() {
                         }}
                       >
                         <span>
-                          ðŸ‘¤
+                          👤
                         </span>
 
                         <span>
@@ -876,7 +879,7 @@ export default function Navbar() {
                                 "auto",
                             }}
                           >
-                            âœ“
+                            ✓
                           </span>
                         )}
                       </button>
@@ -906,7 +909,7 @@ export default function Navbar() {
                         }}
                       >
                         <span>
-                          ðŸ›¡ï¸
+                          🛡️
                         </span>
 
                         <span>
@@ -920,7 +923,7 @@ export default function Navbar() {
                                 "auto",
                             }}
                           >
-                            âœ“
+                            ✓
                           </span>
                         )}
                       </button>
