@@ -997,14 +997,6 @@ export default function Navbar() {
                         Contracts
                       </Link>
 
-                      <Link
-                        href="/dashboard/projects"
-                        onClick={
-                          closeMenu
-                        }
-                      >
-                        Projects
-                      </Link>
                     </>
                   )}
 
