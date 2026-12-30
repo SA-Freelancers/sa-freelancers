@@ -14279,3 +14279,155 @@ main.search-page {
     bottom: 20px !important;
   }
 }
+
+/* =========================================
+   SAFETY REPORT FORM
+========================================= */
+
+.safety-report-page {
+  min-height: 100vh;
+  padding: 55px 20px 80px;
+  background: #020617;
+  color: #f8fafc;
+}
+
+.safety-report-container {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.safety-report-back {
+  display: inline-block;
+  margin-bottom: 32px;
+  color: #67e8f9;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.safety-report-header {
+  margin-bottom: 30px;
+}
+
+.safety-report-header span {
+  color: #67e8f9;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.safety-report-header h1 {
+  margin: 12px 0;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.safety-report-header p,
+.safety-report-notice p {
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+.safety-report-notice,
+.safety-report-form {
+  padding: 28px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.safety-report-notice h2 {
+  margin: 0 0 10px;
+  color: #67e8f9;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.safety-report-field {
+  margin-bottom: 22px;
+}
+
+.safety-report-field .form-label {
+  color: #f8fafc;
+  margin-bottom: 9px;
+}
+
+.safety-report-field .form-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
+.safety-report-field textarea.form-input {
+  min-height: 170px;
+  resize: vertical;
+}
+
+.safety-report-field small {
+  display: block;
+  margin-top: 8px;
+  color: #94a3b8;
+}
+
+.safety-report-honeypot {
+  display: none !important;
+}
+
+.safety-report-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 10px;
+  background: #06b6d4;
+  color: #082f49;
+  font-size: 15px;
+}
+
+.safety-report-submit:hover:not(:disabled) {
+  background: #22d3ee;
+}
+
+.safety-report-email {
+  margin-top: 20px;
+  color: #94a3b8;
+  font-size: 13px;
+  text-align: center;
+}
+
+.safety-report-email a {
+  color: #67e8f9;
+}
+
+.safety-report-status {
+  padding: 15px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.safety-report-status.success {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+}
+
+.safety-report-status.error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+@media (max-width: 600px) {
+  .safety-report-page {
+    padding: 35px 15px 60px;
+  }
+
+  .safety-report-form,
+  .safety-report-notice {
+    padding: 20px;
+  }
+}

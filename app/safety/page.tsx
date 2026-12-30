@@ -100,7 +100,7 @@ export default function SafetyPage() {
         </p>
 
         <div className="safety-hero-actions">
-          <Link href="/support#contact-form" className="home-primary-btn">
+          <Link href="/safety/report" className="home-primary-btn">
             Report a Concern
           </Link>
 
@@ -200,7 +200,7 @@ export default function SafetyPage() {
           something that makes you uncomfortable, contact our support team.
         </p>
 
-        <Link href="/support#contact-form" className="home-primary-btn">
+        <Link href="/safety/report" className="home-primary-btn">
           Contact Safety Support
         </Link>
       </section>
