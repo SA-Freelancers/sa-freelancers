@@ -122,16 +122,25 @@ type EmailHistoryResult = {
   error?: string;
 };
 
+type InboxAttachment = {
+  index: number;
+  filename: string;
+  contentType: string;
+  size: number;
+};
+
 type InboxEmail = {
   uid: number | null;
   subject: string;
   fromName: string;
   fromEmail: string;
+  replyToEmail: string;
   to: string[];
   date: string | null;
   text: string;
   preview: string;
   isRead: boolean;
+  attachments: InboxAttachment[];
 };
 
 type InboxResult = {
@@ -286,6 +295,8 @@ export default function AdminEmailPage() {
     useState<SenderType>("support");
   const [selectedInboxEmail, setSelectedInboxEmail] =
     useState<InboxEmail | null>(null);
+  const [attachmentLoading, setAttachmentLoading] = useState<number | null>(null);
+  const [attachmentPreview, setAttachmentPreview] = useState<{ url: string; name: string; contentType: string } | null>(null);
 
   const inboxRequestRef = useRef(0);
 
@@ -936,6 +947,54 @@ export default function AdminEmailPage() {
     }
   }
 
+  async function openInboxAttachment(attachment: InboxAttachment, download = false) {
+    if (!selectedInboxEmail?.uid) {
+      setInboxError("This message does not have a usable mailbox identifier.");
+      return;
+    }
+
+    setAttachmentLoading(attachment.index);
+    setInboxError("");
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session) throw new Error("Please login again.");
+
+      const params = new URLSearchParams({
+        mailbox: inboxMailboxKey,
+        uid: String(selectedInboxEmail.uid),
+        index: String(attachment.index),
+      });
+      const response = await fetch(`/api/admin/email-attachment?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || "Unable to retrieve this attachment.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      if (download) {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = attachment.filename || "email-attachment";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } else {
+        setAttachmentPreview((previous) => {
+          if (previous?.url) URL.revokeObjectURL(previous.url);
+          return { url, name: attachment.filename, contentType: attachment.contentType };
+        });
+      }
+    } catch (attachmentError) {
+      setInboxError(attachmentError instanceof Error ? attachmentError.message : "Unable to retrieve this attachment.");
+    } finally {
+      setAttachmentLoading(null);
+    }
+  }
+
   // ==================================================
   // FORMAT DATE
   // ==================================================
@@ -1430,16 +1489,43 @@ export default function AdminEmailPage() {
                 {selectedInboxEmail.text || "This email has no plain-text body."}
               </div>
             </div>
+            {selectedInboxEmail.attachments?.length > 0 && (
+              <div style={messagePanel}>
+                <span style={smallLabel}>ATTACHMENTS ({selectedInboxEmail.attachments.length})</span>
+                <div style={{ display: "grid", gap: 10 }}>
+                  {selectedInboxEmail.attachments.map((attachment) => (
+                    <div key={`${attachment.index}-${attachment.filename}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 9 }}>
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ overflowWrap: "anywhere" }}>{attachment.filename}</strong>
+                        <div style={tableSubtext}>{attachment.contentType} · {formatAttachmentSize(attachment.size)}</div>
+                      </div>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button type="button" style={viewButton} disabled={attachmentLoading === attachment.index} onClick={() => void openInboxAttachment(attachment, false)}>{attachmentLoading === attachment.index ? "Loading..." : "View"}</button>
+                        <button type="button" style={viewButton} disabled={attachmentLoading === attachment.index} onClick={() => void openInboxAttachment(attachment, true)}>Download</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div style={actionRow}>
               <button
                 type="button"
                 style={sendButton}
                 onClick={() => {
+                  const replyAddress =
+                    selectedInboxEmail.replyToEmail?.trim() ||
+                    selectedInboxEmail.fromEmail;
+
                   setRecipientUserId("");
-                  setRecipientName(selectedInboxEmail.fromName);
-                  setRecipientEmail(selectedInboxEmail.fromEmail);
-                  setRecipientSearch(selectedInboxEmail.fromEmail);
+                  setRecipientName(
+                    selectedInboxEmail.replyToEmail?.trim()
+                      ? ""
+                      : selectedInboxEmail.fromName
+                  );
+                  setRecipientEmail(replyAddress);
+                  setRecipientSearch(replyAddress);
                   setSenderType(inboxMailboxKey);
                   setSubject(
                     selectedInboxEmail.subject.toLowerCase().startsWith("re:")
@@ -1456,10 +1542,26 @@ export default function AdminEmailPage() {
               </button>
             </div>
             <p style={helpText}>
-              Prepare reply fills in the sender and subject. The current send form
-              is designed for registered platform users; direct external-address
-              replies will be added through the secure SMTP reply endpoint.
+              Prepare reply fills in the sender and subject. You can now send the reply directly to the sender, even if they are not registered on the platform.
             </p>
+          </div>
+        </div>
+      )}
+
+      {attachmentPreview && (
+        <div style={modalOverlay} onClick={() => { URL.revokeObjectURL(attachmentPreview.url); setAttachmentPreview(null); }}>
+          <div style={{ ...modalCard, maxWidth: 1000, height: "82vh", display: "flex", flexDirection: "column" }} onClick={(event) => event.stopPropagation()}>
+            <div style={modalHeader}>
+              <div><p style={eyebrow}>EMAIL ATTACHMENT</p><h2 style={{ margin: "4px 0 0", overflowWrap: "anywhere" }}>{attachmentPreview.name}</h2></div>
+              <button type="button" style={modalClose} onClick={() => { URL.revokeObjectURL(attachmentPreview.url); setAttachmentPreview(null); }}>✕</button>
+            </div>
+            {attachmentPreview.contentType.startsWith("image/") ? (
+              <img src={attachmentPreview.url} alt={attachmentPreview.name} style={{ maxWidth: "100%", maxHeight: "calc(82vh - 100px)", objectFit: "contain", margin: "auto" }} />
+            ) : attachmentPreview.contentType === "application/pdf" ? (
+              <iframe title={attachmentPreview.name} src={attachmentPreview.url} style={{ width: "100%", flex: 1, border: 0, background: "white" }} />
+            ) : (
+              <div style={historyEmpty}>Preview is not available for this file type. Use Download to save and open the attachment.</div>
+            )}
           </div>
         </div>
       )}
@@ -2568,6 +2670,13 @@ export default function AdminEmailPage() {
       )}
     </main>
   );
+}
+
+function formatAttachmentSize(bytes: number) {
+  if (!Number.isFinite(bytes) || bytes < 0) return "Size unknown";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 // ==================================================
