@@ -14760,3 +14760,23 @@ main.search-page {
     margin-top: 2px !important;
   }
 }
+/* DESKTOP MARKETPLACE - REDUCE TOP CARD SPACING */
+@media (min-width: 721px) {
+  .marketplace-refresh .marketplace-refresh-card {
+    gap: 7px !important;
+  }
+
+  .marketplace-refresh .marketplace-card-top {
+    min-height: 24px !important;
+  }
+
+  .marketplace-refresh .marketplace-flags {
+    min-height: 20px !important;
+    gap: 5px !important;
+  }
+
+  .marketplace-refresh .marketplace-refresh-card h3 {
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
