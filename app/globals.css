@@ -14760,3 +14760,15 @@ main.search-page {
     margin-top: 2px !important;
   }
 }
+/* DESKTOP MARKETPLACE - CONSISTENT CARD HEIGHT AND METADATA ALIGNMENT */
+@media (min-width: 721px) {
+  .marketplace-refresh .marketplace-refresh-grid {
+    align-items: stretch;
+    grid-auto-rows: 460px;
+  }
+
+  .marketplace-refresh .marketplace-refresh-card {
+    height: 460px;
+    min-height: 460px;
+  }
+}
