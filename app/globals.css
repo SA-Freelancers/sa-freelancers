@@ -14708,3 +14708,55 @@ main.search-page {
     padding: 11px 13px !important;
   }
 }
+/* MARKETPLACE JOB CARDS - MOBILE SPACING FIX */
+@media (max-width: 720px) {
+  .marketplace-refresh .marketplace-refresh-card {
+    gap: 7px !important;
+    padding: 16px !important;
+    min-height: 0 !important;
+  }
+
+  .marketplace-refresh .marketplace-card-top {
+    min-height: 0 !important;
+  }
+
+  .marketplace-refresh .marketplace-flags {
+    min-height: 0 !important;
+    gap: 5px !important;
+  }
+
+  .marketplace-refresh .marketplace-refresh-card h3 {
+    min-height: 0 !important;
+    max-height: 3.2em !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+  }
+
+  .marketplace-refresh .marketplace-location {
+    min-height: 0 !important;
+    margin: 0 !important;
+  }
+
+  .marketplace-refresh .marketplace-description {
+    min-height: 0 !important;
+    max-height: 4.5em !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+  }
+
+  .marketplace-refresh .marketplace-meta {
+    min-height: 0 !important;
+    margin-top: 4px !important;
+    gap: 6px !important;
+  }
+
+  .marketplace-refresh .marketplace-meta > div {
+    height: auto !important;
+    min-height: 56px !important;
+    padding: 7px 5px !important;
+  }
+
+  .marketplace-refresh .marketplace-refresh-actions {
+    margin-top: 2px !important;
+  }
+}
