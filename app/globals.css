@@ -15014,3 +15014,9 @@ main.search-page {
     box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35) !important;
   }
 }
+
+/* MOBILE PUBLIC LINKS - HIDDEN ON DESKTOP */
+.navbar-public-links-mobile {
+  display: none;
+}
+
