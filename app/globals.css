@@ -14951,3 +14951,24 @@ main.search-page {
     flex: 0 0 auto !important;
   }
 }
+
+/* MOBILE NAVIGATION CORRECTION - KEEP HAMBURGER DROPDOWN */
+@media (max-width: 768px) {
+  .navbar-menu-btn {
+    display: flex !important;
+  }
+
+  /* Keep the navigation container visible even when the menu is closed. */
+  .navbar-links:not(.navbar-mobile-open) {
+    display: flex !important;
+  }
+
+  /* Always show public pages; keep other navigation items in the hamburger menu. */
+  .navbar-links:not(.navbar-mobile-open) > :not(.navbar-public-links) {
+    display: none !important;
+  }
+
+  .navbar-public-links {
+    display: flex !important;
+  }
+}
