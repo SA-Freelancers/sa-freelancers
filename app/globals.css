@@ -15160,3 +15160,33 @@ main.search-page {
     position: relative !important;
   }
 }
+/* NAVBAR FINAL MOBILE AND AVATAR CORRECTIONS */
+
+/* Restore proper uploaded avatar dimensions on desktop */
+.navbar-user-avatar-image {
+  display: block;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Mobile-only corrections */
+@media (max-width: 768px) {
+
+  /* Hide Login and Create Account when logged out */
+  .navbar-links:not(.navbar-mobile-open) > .navbar-login-btn,
+  .navbar-links:not(.navbar-mobile-open) > .navbar-register-btn {
+    display: none !important;
+  }
+
+  /* Keep profile pictures properly circular */
+  .navbar-user-avatar-image {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+  }
+}

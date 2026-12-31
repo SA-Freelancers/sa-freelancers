@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -803,7 +803,7 @@ export default function Navbar() {
                 className="navbar-notification"
                 aria-label={`Notifications: ${notificationCount} unread`}
               >
-                ??
+                {"\u{1F514}"}
 
                 {notificationCount >
                   0 && (
