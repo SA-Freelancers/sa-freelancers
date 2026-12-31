@@ -14772,3 +14772,26 @@ main.search-page {
     min-height: 460px;
   }
 }
+/* DESKTOP MARKETPLACE - KEEP BOTH ACTION BUTTONS VISIBLE */
+@media (min-width: 721px) {
+  .marketplace-refresh .marketplace-refresh-actions {
+    display: grid !important;
+    grid-template-columns: 1.2fr 0.8fr !important;
+    gap: 8px !important;
+    width: 100%;
+    min-height: 43px;
+    margin-top: 4px !important;
+    flex-shrink: 0;
+  }
+
+  .marketplace-refresh .marketplace-refresh-actions a,
+  .marketplace-refresh .marketplace-refresh-actions button {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0;
+    height: 43px !important;
+    min-height: 43px !important;
+    padding: 8px 5px !important;
+    white-space: nowrap;
+  }
+}
