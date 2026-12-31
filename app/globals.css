@@ -1,4 +1,4 @@
-/*
+﻿/*
   Freelance Hub SA - cleaned globals.css
 
   Clean-up performed:
@@ -11030,7 +11030,7 @@ span:last-child {
 
 @media (min-width: 1051px) {
 
-  /* Centre card — smaller and higher */
+  /* Centre card â€” smaller and higher */
   .home-marketplace-core {
     width: 210px;
     min-height: 195px;
@@ -11689,7 +11689,7 @@ span:last-child {
   word-break: normal;
 }
 /* =========================================================
-   FREELANCE HUB SA — MARKETPLACE REFRESH
+   FREELANCE HUB SA â€” MARKETPLACE REFRESH
    Append to the END of app/globals.css. Scoped to this page.
    ========================================================= */
 .marketplace-refresh {
@@ -11890,7 +11890,7 @@ body.dark .marketplace-refresh .marketplace-meta > div { background:#0b1729; }
   .marketplace-refresh *, .marketplace-refresh *::before, .marketplace-refresh *::after { animation-duration:.01ms !important;transition-duration:.01ms !important; }
 }
 /* =========================================================
-   FREELANCE HUB SA — MARKETPLACE ALIGNMENT & LIGHT THEME POLISH
+   FREELANCE HUB SA â€” MARKETPLACE ALIGNMENT & LIGHT THEME POLISH
    Append this block to the END of app/globals.css.
    ========================================================= */
 
@@ -12019,7 +12019,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
     min-height: 0;
   }
 }
-/* High-paying badge — matching marketplace badge style */
+/* High-paying badge â€” matching marketplace badge style */
 .marketplace-refresh .marketplace-flags .marketplace-highpay {
   display: inline-flex;
   align-items: center;
@@ -12035,7 +12035,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
   line-height: 1;
 }
 /* =========================================================
-   FREELANCE HUB SA — VIDEO MARKETPLACE HERO
+   FREELANCE HUB SA â€” VIDEO MARKETPLACE HERO
    Append to the END of app/globals.css.
    ========================================================= */
 
@@ -12311,7 +12311,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
   }
 }
 
-/* MARKETPLACE HERO — BRIGHTER VIDEO BACKGROUND */
+/* MARKETPLACE HERO â€” BRIGHTER VIDEO BACKGROUND */
 
 .marketplace-refresh .marketplace-background-video {
   opacity: 0.72;
@@ -12337,7 +12337,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
   background: rgba(59, 130, 246, 0.28);
 }
 /* =========================================================
-   FREELANCE HUB SA — CINEMATIC CONTINUOUS VIDEO HERO
+   FREELANCE HUB SA â€” CINEMATIC CONTINUOUS VIDEO HERO
    Append to the END of app/globals.css.
    ========================================================= */
 
@@ -12513,7 +12513,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
   }
 }
 
-/* MARKETPLACE — DYNAMIC CATEGORY LABEL */
+/* MARKETPLACE â€” DYNAMIC CATEGORY LABEL */
 
 .marketplace-cinematic-tag {
   display: inline-flex;
@@ -12548,7 +12548,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
 }
 
 /* =====================================================
-   FREELANCE HUB SA — PROFESSIONAL JOB DETAILS
+   FREELANCE HUB SA â€” PROFESSIONAL JOB DETAILS
    ===================================================== */
 
 .job-page {
@@ -13621,7 +13621,7 @@ body:not(.dark) .marketplace-refresh .marketplace-empty {
 }
 
 /* =========================================
-   FREELANCE HUB SA — SAFETY CENTRE
+   FREELANCE HUB SA â€” SAFETY CENTRE
    Consistent rounded-card appearance
 ========================================= */
 
@@ -13733,7 +13733,7 @@ main.safety-page .safety-grid {
 }
 
 /* =========================================
-   FREELANCE HUB SA — SUPPORT CENTRE
+   FREELANCE HUB SA â€” SUPPORT CENTRE
    Modern rounded-card design
 ========================================= */
 
@@ -14114,7 +14114,7 @@ main.search-page {
 }
 
 /* ==========================================
-   FIND FREELANCERS HERO — SUPPORT BADGE MATCH
+   FIND FREELANCERS HERO â€” SUPPORT BADGE MATCH
 ========================================== */
 
 .search-hero {
@@ -14166,7 +14166,7 @@ main.search-page {
     gap: 12px !important;
   }
 }
-/* MARKETPLACE HERO — MATCH THE STANDARD SITE HERO */
+/* MARKETPLACE HERO â€” MATCH THE STANDARD SITE HERO */
 
 .marketplace-refresh .marketplace-hero.marketplace-cinematic-hero {
   display: flex !important;
@@ -14822,5 +14822,132 @@ main.search-page {
     font-size: 8px;
     line-height: 1.5;
     letter-spacing: 0.08em;
+  }
+}
+/* =========================================================
+   FREELANCE HUB SA - MOBILE PUBLIC NAVIGATION
+   Desktop layout remains unchanged.
+========================================================= */
+
+@media (max-width: 768px) {
+  .navbar-container {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+
+  .navbar-logo {
+    max-width: calc(100% - 20px) !important;
+  }
+
+  .navbar-logo-image {
+    width: 220px !important;
+    max-width: 100% !important;
+    max-height: 52px !important;
+  }
+
+  .navbar-menu-btn {
+    display: none !important;
+  }
+
+  /* Keep the navigation wrapper from clipping the account menu. */
+  .navbar-links {
+    order: 3 !important;
+    flex: 0 0 100% !important;
+    display: flex !important;
+    position: static !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Dedicated, always-visible public links row. */
+  .navbar-public-links {
+    order: 1 !important;
+    flex: 0 0 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px 0 10px !important;
+    margin: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+  }
+
+  .navbar-public-links::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .navbar-public-links .navbar-link {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 40px !important;
+    padding: 9px 13px !important;
+    border-radius: 12px !important;
+    font-size: 0.88rem !important;
+    text-align: center !important;
+  }
+
+  .navbar-user-menu {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+
+  .navbar-user {
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+  }
+
+  .navbar-user-dropdown {
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 1005 !important;
+    display: none !important;
+    width: min(280px, calc(100vw - 24px)) !important;
+    max-height: calc(100vh - 120px) !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    background: #0f172a !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  .navbar-user-dropdown.account-menu-open {
+    display: flex !important;
+  }
+
+  .navbar-user-dropdown a,
+  .navbar-user-dropdown button {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+
+  .navbar-notification {
+    flex: 0 0 auto !important;
   }
 }

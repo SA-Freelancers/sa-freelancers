@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -42,6 +42,10 @@ export default function Navbar() {
     menuOpen,
     setMenuOpen,
   ] = useState(false);
+  const [
+    accountMenuOpen,
+    setAccountMenuOpen,
+  ] = useState(false);
 
   const [
     user,
@@ -60,6 +64,7 @@ export default function Navbar() {
     setIsAdmin,
   ] = useState(false);
 
+
   const [
     platformMode,
     setPlatformMode,
@@ -76,6 +81,7 @@ export default function Navbar() {
     authReady,
     setAuthReady,
   ] = useState(false);
+
 
   // ==================================================
   // INITIAL LOAD
@@ -435,12 +441,10 @@ export default function Navbar() {
   // MENU
   // ==================================================
 
-  const closeMenu =
-    () => {
-      setMenuOpen(
-        false
-      );
-    };
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setAccountMenuOpen(false);
+  };
 
   // ==================================================
   // PLATFORM SWITCH
@@ -626,6 +630,7 @@ export default function Navbar() {
               : ""
           }`}
         >
+          <div className="navbar-public-links">
           <Link
             href="/"
             onClick={
@@ -684,26 +689,16 @@ export default function Navbar() {
 
           {/* FREELANCER NAVIGATION */}
 
-          {authReady &&
-            user &&
-            role ===
-              "freelancer" && (
-              <Link
-                href="/search"
-                onClick={
-                  closeMenu
-                }
-                className={`navbar-link ${
-                  pathname.startsWith(
-                    "/search"
-                  )
-                    ? "active"
-                    : ""
-                }`}
-              >
-                Marketplace
-              </Link>
-            )}
+          <Link
+            href="/search"
+            onClick={closeMenu}
+            className={`navbar-link ${
+              pathname.startsWith("/search") ? "active" : ""
+            }`}
+          >
+            Marketplace
+          </Link>
+          </div>
 
           {/* CLIENT NAVIGATION */}
 
@@ -810,12 +805,14 @@ export default function Navbar() {
                 <button
                   type="button"
                   className="navbar-user"
-                  aria-label="Open account menu"
+                  aria-label="Toggle account menu"
+                  aria-expanded={accountMenuOpen}
+                  onClick={() => setAccountMenuOpen(previous => !previous)}
                 >
                   {getInitials()}
                 </button>
 
-                <div className="navbar-user-dropdown">
+                <div className={`navbar-user-dropdown ${accountMenuOpen ? "account-menu-open" : ""}`}>
 
                   {/* CLIENT + ADMIN SWITCH */}
 
@@ -939,15 +936,6 @@ export default function Navbar() {
                     </>
                   )}
 
-                  {/* COMMUNITY */}
-
-                  <Link
-                    href="/community"
-                    onClick={closeMenu}
-                  >
-                    Community
-                  </Link>
-
                   {/* NORMAL DASHBOARD */}
 
                   {!isAdminPlatform && (
@@ -979,14 +967,7 @@ export default function Navbar() {
                   {role ===
                     "freelancer" && (
                     <>
-                      <Link
-                        href="/search"
-                        onClick={
-                          closeMenu
-                        }
-                      >
-                        Marketplace
-                      </Link>
+                      
 
                       <Link
                         href="/dashboard/contracts"
