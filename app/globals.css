@@ -14808,3 +14808,19 @@ main.search-page {
     max-height: 60px !important;
   }
 }
+/* SAFETY CENTRE - MOBILE CINEMATIC LABEL SPACING */
+@media (max-width: 700px) {
+  main.safety-page .safety-hero {
+    padding-bottom: 58px !important;
+  }
+
+  main.safety-page .page-cinematic-label {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    text-align: center;
+    font-size: 8px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+  }
+}
