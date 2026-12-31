@@ -14764,12 +14764,12 @@ main.search-page {
 @media (min-width: 721px) {
   .marketplace-refresh .marketplace-refresh-grid {
     align-items: stretch;
-    grid-auto-rows: 460px;
+    grid-auto-rows: 480px;
   }
 
   .marketplace-refresh .marketplace-refresh-card {
-    height: 460px;
-    min-height: 460px;
+    height: 480px;
+    min-height: 480px;
   }
 }
 /* DESKTOP MARKETPLACE - KEEP BOTH ACTION BUTTONS VISIBLE */
