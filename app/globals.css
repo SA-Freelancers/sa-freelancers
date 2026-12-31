@@ -14760,9 +14760,3 @@ main.search-page {
     margin-top: 2px !important;
   }
 }
-/* DESKTOP MARKETPLACE - REDUCE TOP CARD SPACING */
-@media (min-width: 721px) {
-  .marketplace-refresh .marketplace-refresh-card {
-    gap: 7px !important;
-  }
-}
