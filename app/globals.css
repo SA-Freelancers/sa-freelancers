@@ -1,4 +1,4 @@
-/*
+﻿/*
   Freelance Hub SA - cleaned globals.css
 
   Clean-up performed:
@@ -15019,4 +15019,144 @@ main.search-page {
 .navbar-public-links-mobile {
   display: none;
 }
+/* MOBILE NAVBAR HEADER REFINEMENT - DESKTOP UNCHANGED */
+@media (max-width: 768px) {
 
+  /* Top row: logo, notification and avatar */
+  .navbar-menu-btn {
+    display: none !important;
+  }
+
+  .navbar-logo {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .navbar-links:not(.navbar-mobile-open) {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: 0 !important;
+    gap: 12px !important;
+    justify-content: flex-end !important;
+  }
+
+  /* Public navigation on second row */
+  .navbar-public-links-mobile {
+    order: 3 !important;
+    display: flex !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 0 5px !important;
+    overflow-x: auto !important;
+  }
+
+  .navbar-public-links-mobile .navbar-link {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+  }
+
+  /* Circular profile avatar */
+  .navbar-user-menu {
+    position: relative !important;
+    flex: 0 0 auto !important;
+  }
+
+  .navbar-user {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .navbar-user-avatar-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+  }
+
+  .navbar-notification {
+    flex: 0 0 auto !important;
+    position: relative !important;
+  }
+
+}
+/* MOBILE NAVBAR HEADER REFINEMENT - DESKTOP UNCHANGED */
+@media (max-width: 768px) {
+  .navbar-menu-btn {
+    display: none !important;
+  }
+
+  .navbar-logo {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .navbar-links:not(.navbar-mobile-open) {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    padding: 0 !important;
+    gap: 12px !important;
+    justify-content: flex-end !important;
+  }
+
+  .navbar-public-links-mobile {
+    order: 3 !important;
+    display: flex !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 0 5px !important;
+    overflow-x: auto !important;
+  }
+
+  .navbar-public-links-mobile .navbar-link {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+  }
+
+  .navbar-user-menu {
+    position: relative !important;
+    flex: 0 0 auto !important;
+  }
+
+  .navbar-user {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .navbar-user-avatar-image {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+  }
+
+  .navbar-notification {
+    flex: 0 0 auto !important;
+    position: relative !important;
+  }
+}

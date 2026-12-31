@@ -55,6 +55,11 @@ export default function Navbar() {
   );
 
   const [
+    avatarUrl,
+    setAvatarUrl,
+  ] = useState<string | null>(null);
+
+  const [
     role,
     setRole,
   ] = useState("");
@@ -327,7 +332,7 @@ export default function Navbar() {
           "profiles"
         )
         .select(
-          "role, is_admin"
+          "role, is_admin, avatar_url"
         )
         .eq(
           "id",
@@ -372,6 +377,8 @@ export default function Navbar() {
     setIsAdmin(
       loadedIsAdmin
     );
+
+    setAvatarUrl(data?.avatar_url || null);
 
     /*
       If this is not a Client + Admin account,
@@ -617,8 +624,8 @@ export default function Navbar() {
           }
         >
           {menuOpen
-            ? "✕"
-            : "☰"}
+            ? "?"
+            : "?"}
         </button>
 
         {/* MOBILE PUBLIC NAVIGATION - ALWAYS VISIBLE */}
@@ -796,7 +803,7 @@ export default function Navbar() {
                 className="navbar-notification"
                 aria-label={`Notifications: ${notificationCount} unread`}
               >
-                🔔
+                ??
 
                 {notificationCount >
                   0 && (
@@ -818,7 +825,15 @@ export default function Navbar() {
                   aria-expanded={accountMenuOpen}
                   onClick={() => setAccountMenuOpen(previous => !previous)}
                 >
-                  {getInitials()}
+                  {avatarUrl ? (
+  <img
+    src={avatarUrl}
+    alt="Profile"
+    className="navbar-user-avatar-image"
+  />
+) : (
+  getInitials()
+)}
                 </button>
 
                 <div className={`navbar-user-dropdown ${accountMenuOpen ? "account-menu-open" : ""}`}>
@@ -871,7 +886,7 @@ export default function Navbar() {
                         }}
                       >
                         <span>
-                          👤
+                          ??
                         </span>
 
                         <span>
@@ -885,7 +900,7 @@ export default function Navbar() {
                                 "auto",
                             }}
                           >
-                            ✓
+                            ?
                           </span>
                         )}
                       </button>
@@ -915,7 +930,7 @@ export default function Navbar() {
                         }}
                       >
                         <span>
-                          🛡️
+                          ???
                         </span>
 
                         <span>
@@ -929,7 +944,7 @@ export default function Navbar() {
                                 "auto",
                             }}
                           >
-                            ✓
+                            ?
                           </span>
                         )}
                       </button>
