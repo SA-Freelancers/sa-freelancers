@@ -14795,3 +14795,16 @@ main.search-page {
     white-space: nowrap;
   }
 }
+/* DESKTOP MARKETPLACE - SHOW ELLIPSIS ON LONG DESCRIPTIONS */
+@media (min-width: 721px) {
+  .marketplace-refresh .marketplace-description {
+    display: -webkit-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    line-clamp: 3 !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
+  }
+}
