@@ -14431,3 +14431,214 @@ main.search-page {
     padding: 20px;
   }
 }
+
+/* ==========================================
+   FIND FREELANCERS - FINAL CARD REFINEMENTS
+   ========================================== */
+
+.search-page #freelancer-listings .marketplace-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 20px !important;
+}
+
+.search-page #freelancer-listings .marketplace-card {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0;
+  height: 100% !important;
+  padding: 20px !important;
+  gap: 0;
+  border-radius: 18px !important;
+  box-sizing: border-box;
+}
+
+.search-page #freelancer-listings .marketplace-profile-header {
+  min-height: 82px;
+  align-items: flex-start !important;
+  gap: 14px !important;
+}
+
+.search-page #freelancer-listings .marketplace-profile-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-page #freelancer-listings .marketplace-profile-copy h3 {
+  min-height: 0 !important;
+  margin: 0 0 7px !important;
+  font-size: 1.05rem !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+}
+
+.search-page #freelancer-listings .marketplace-profile-headline {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  min-height: 0;
+  max-height: 4.2em;
+  overflow: hidden;
+  font-size: 0.86rem !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+}
+
+.search-page #freelancer-listings .marketplace-profile-badges {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-content: flex-start;
+  gap: 8px !important;
+  min-height: 42px;
+  margin: 12px 0 !important;
+}
+
+.search-page #freelancer-listings .job-meta {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.search-page #freelancer-listings .job-meta-item {
+  min-width: 0;
+  min-height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 7px;
+  margin: 0 !important;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.search-page #freelancer-listings .job-meta-item span {
+  min-width: 0;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.search-page #freelancer-listings .marketplace-experience {
+  min-height: 38px;
+  margin: 12px 0 !important;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.search-page #freelancer-listings .marketplace-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 9px !important;
+  margin-top: auto !important;
+  padding-top: 12px;
+}
+
+.search-page #freelancer-listings .marketplace-actions a,
+.search-page #freelancer-listings .marketplace-actions button {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 10px;
+}
+
+/* Medium screens */
+@media (max-width: 1200px) {
+  .search-page #freelancer-listings .marketplace-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Tablets */
+@media (max-width: 850px) {
+  .search-page #freelancer-listings .marketplace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto;
+    gap: 16px !important;
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 560px) {
+  .search-page #freelancer-listings .marketplace-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .search-page #freelancer-listings .marketplace-card {
+    padding: 17px !important;
+  }
+
+  .search-page #freelancer-listings .marketplace-profile-headline {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+/* ==========================================
+   FIND FREELANCERS - STATISTICS TEXT FIX
+   ========================================== */
+
+.search-page #freelancer-listings .job-meta-item {
+  min-width: 0;
+  overflow: visible !important;
+  padding: 9px 6px !important;
+  align-items: flex-start !important;
+}
+
+.search-page #freelancer-listings .job-meta-item span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  line-height: 1.35 !important;
+}
+
+.search-page #freelancer-listings .job-meta-item span:first-child {
+  font-size: 0.68rem !important;
+  font-weight: 800;
+}
+
+.search-page #freelancer-listings .job-meta-item span:last-child {
+  font-size: 0.72rem !important;
+  font-weight: 400;
+}
+/* ==========================================
+   FIND FREELANCERS - CENTRE AVATAR INITIALS
+   ========================================== */
+
+.search-page #freelancer-listings
+.marketplace-profile-avatar.profile-avatar-placeholder {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 1.1rem !important;
+  font-weight: 800 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+/* Find Freelancers - Two-column statistics */
+
+.search-page #freelancer-listings .marketplace-meta-two {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.search-page #freelancer-listings .marketplace-meta-two
+.job-meta-item {
+  min-height: 66px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}

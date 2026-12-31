@@ -69,57 +69,96 @@ export default function FreelancersPage() {
   const loadFreelancers = async () => {
     setLoading(true);
 
-    const { data: realData, error: realError } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("role", "freelancer")
-      .eq("suspended", false)
-      .order("rating", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("role", "freelancer")
+        .eq("suspended", false)
+        .order("rating", { ascending: false });
 
-    if (realError) {
-      console.error("Error loading real freelancers:", realError);
+      if (error) {
+        console.error("Error loading registered freelancers:", error);
+        setFreelancers([]);
+        return;
+      }
+
+      setFreelancers((data as Freelancer[]) || []);
+    } catch (error) {
+      console.error("Unexpected freelancer loading error:", error);
+      setFreelancers([]);
+    } finally {
+      setLoading(false);
     }
-
-    const { data: demoData, error: demoError } = await supabase
-      .from("demo_freelancers")
-      .select("*");
-
-    if (demoError) {
-      console.error("Error loading demo freelancers:", demoError);
-    }
-
-    const realFreelancers = (realData as Freelancer[]) || [];
-
-    const demoFreelancers = ((demoData as Freelancer[]) || []).map(
-      (item) => ({
-        ...item,
-        is_demo: true,
-      })
-    );
-
-    setFreelancers([
-      ...realFreelancers,
-      ...demoFreelancers,
-    ]);
-
-    setLoading(false);
   };
 
-  const filteredFreelancers = freelancers.filter((item) => {
-    const text = `
-      ${item.full_name || ""}
-      ${item.headline || ""}
-      ${item.category || ""}
-      ${item.bio || ""}
-    `.toLowerCase();
+    const getProfileCompleteness = (item: Freelancer): number => {
+    const headline = item.headline?.trim().toLowerCase() || "";
 
-    const matchesSearch = text.includes(search.toLowerCase());
+    const hasValidHeadline =
+      headline !== "" &&
+      headline !== "my work headline" &&
+      headline !== "professional freelancer";
 
-    const matchesCategory =
-      !category || item.category === category;
+    const completedProjects =
+      Number(item.completed_jobs ?? item.completed_projects ?? 0);
 
-    return matchesSearch && matchesCategory;
-  });
+    return [
+      Boolean(item.full_name?.trim()),
+      Boolean(item.avatar_url?.trim()),
+      hasValidHeadline,
+      Boolean(item.category?.trim()),
+      Boolean(item.bio?.trim()),
+      item.experience_years != null && item.experience_years >= 0,
+      item.hourly_rate != null && item.hourly_rate > 0,
+      completedProjects > 0,
+    ].filter(Boolean).length;
+  };
+
+  const filteredFreelancers = freelancers
+    .filter((item) => {
+      const text = `
+        ${item.full_name || ""}
+        ${item.headline || ""}
+        ${item.category || ""}
+        ${item.bio || ""}
+      `.toLowerCase();
+
+      const matchesSearch = text.includes(search.toLowerCase());
+
+      const matchesCategory =
+        !category || item.category === category;
+
+      return matchesSearch && matchesCategory;
+    })
+    .sort((a, b) => {
+      // First: most complete profiles
+      const completenessDifference =
+        getProfileCompleteness(b) - getProfileCompleteness(a);
+
+      if (completenessDifference !== 0) {
+        return completenessDifference;
+      }
+
+      // Second: highest rating
+      const ratingDifference =
+        Number(b.rating ?? 0) - Number(a.rating ?? 0);
+
+      if (ratingDifference !== 0) {
+        return ratingDifference;
+      }
+
+      // Third: most completed projects
+      const projectsA = Number(
+        a.completed_jobs ?? a.completed_projects ?? 0
+      );
+
+      const projectsB = Number(
+        b.completed_jobs ?? b.completed_projects ?? 0
+      );
+
+      return projectsB - projectsA;
+    });
 
   const clearFilters = () => {
     setSearch("");
@@ -456,13 +495,13 @@ export default function FreelancersPage() {
 
       </section>
 
+      
       {/* FREELANCERS */}
 
       <section
         className="search-section"
         id="freelancer-listings"
       >
-
         <div
           style={{
             display: "flex",
@@ -473,7 +512,6 @@ export default function FreelancersPage() {
             marginBottom: 20,
           }}
         >
-
           <h2>
             {category
               ? `${category} Freelancers`
@@ -481,180 +519,163 @@ export default function FreelancersPage() {
           </h2>
 
           <p>
-            <strong>
-              {filteredFreelancers.length}
-            </strong>{" "}
+            <strong>{filteredFreelancers.length}</strong>{" "}
             Freelancer
             {filteredFreelancers.length === 1 ? "" : "s"} Found
           </p>
-
         </div>
 
         {filteredFreelancers.length === 0 ? (
-
           <EmptyState
             emoji="👥"
             title="No freelancers found"
             description="Try another search keyword or category."
           />
-
         ) : (
-
           <div className="marketplace-grid">
+            {filteredFreelancers.map((item) => {
+              const headline = item.headline?.trim() || "";
 
-            {filteredFreelancers.map((item) => (
+              const isGenericHeadline = [
+                "my work headline",
+                "professional freelancer",
+              ].includes(headline.toLowerCase());
 
-              <div
-                key={`${item.is_demo ? "demo" : "real"}-${item.id}`}
-                className="dark-card marketplace-card"
-              >
+              const displayHeadline =
+                !isGenericHeadline && headline
+                  ? headline
+                  : item.category || "Independent Professional";
 
-                {/* PROFILE HEADER */}
+              const projectCount =
+                item.completed_jobs ??
+                item.completed_projects ??
+                0;
 
-                <div className="marketplace-profile-header">
+              return (
+                <div
+                  key={item.id}
+                  className="dark-card marketplace-card"
+                >
+                  {/* PROFILE HEADER */}
 
-                  {item.avatar_url ? (
+                  <div className="marketplace-profile-header">
+                    {item.avatar_url ? (
+                      <img
+                        src={item.avatar_url}
+                        alt={item.full_name || "Freelancer"}
+                        className="profile-avatar marketplace-profile-avatar"
+                      />
+                    ) : (
+                      <div className="profile-avatar-placeholder marketplace-profile-avatar">
+                        {getInitials(item)}
+                      </div>
+                    )}
 
-                    <img
-                      src={item.avatar_url}
-                      alt={item.full_name || "Freelancer"}
-                      className="profile-avatar marketplace-profile-avatar"
-                    />
+                    <div className="marketplace-profile-copy">
+                      <h3>
+                        {item.full_name || "Freelancer"}
+                      </h3>
 
-                  ) : (
-
-                    <div className="profile-avatar-placeholder marketplace-profile-avatar">
-                      {getInitials(item)}
+                      <p className="marketplace-profile-headline">
+                        {displayHeadline}
+                      </p>
                     </div>
-
-                  )}
-
-                  <div className="marketplace-profile-copy">
-                    <h3>{item.full_name || "Freelancer"}</h3>
-
-                    <p className="marketplace-profile-headline">
-                      {item.headline ||
-                        item.category ||
-                        "Professional Freelancer"}
-                    </p>
                   </div>
 
-                </div>
+                  {/* PROFILE BADGES */}
 
-                {/* BADGES */}
+                  <div className="marketplace-profile-badges">
+                    {item.top_rated && (
+                      <span className="top-rated-badge">
+                        ⭐ Top Rated
+                      </span>
+                    )}
 
-                <div className="marketplace-profile-badges">
-
-                  {item.top_rated && (
-                    <span className="top-rated-badge">
-                      ⭐ Top Rated
-                    </span>
-                  )}
-
-                  <span className="marketplace-badge">
-                    {item.category || "Professional"}
-                  </span>
-
-                  {item.is_demo && (
                     <span className="marketplace-badge">
-                      Demo Profile
+                      {item.category || "Professional"}
                     </span>
-                  )}
 
-                </div>
+                    {item.is_demo && (
+                      <span className="marketplace-badge">
+                        Demo Profile
+                      </span>
+                    )}
+                  </div>
 
-                {/* PROFILE INFORMATION */}
+                  {/* PROFILE INFORMATION */}
 
-                <div className="job-meta">
+                  <div className="job-meta marketplace-meta-two">
+  <p className="job-meta-item">
+    <span>⭐ Rating</span>
 
-                  <p className="job-meta-item">
-                    <span>⭐ Rating</span>
+    <span>
+      {item.rating != null
+        ? Number(item.rating).toFixed(1)
+        : "New"}
+    </span>
+  </p>
 
-                    <span>
-                      {item.rating != null
-                        ? Number(item.rating).toFixed(1)
-                        : "Not rated"}
-                    </span>
+  <p className="job-meta-item">
+    <span>💰 Rate</span>
+
+    <span>
+      {item.hourly_rate != null
+        ? `R${Number(
+            item.hourly_rate
+          ).toLocaleString("en-ZA")}/hr`
+        : "Upon request"}
+    </span>
+  </p>
+</div>
+
+                  <p className="marketplace-experience">
+                    {item.experience_years != null
+                      ? `${item.experience_years} year${
+                          item.experience_years === 1
+                            ? ""
+                            : "s"
+                        } experience`
+                      : "Experience to be confirmed"}
                   </p>
 
-                  <p className="job-meta-item">
-                    <span>💼 Projects</span>
+                  {/* PROFILE ACTIONS */}
 
-                    <span>
-                      {item.completed_jobs ??
-                        item.completed_projects ??
-                        0}
-                    </span>
-                  </p>
-
-                  <p className="job-meta-item">
-                    <span>💰 Rate</span>
-
-                    <span>
-                      {item.hourly_rate != null
-                        ? `R${Number(
-                            item.hourly_rate
-                          ).toLocaleString("en-ZA")}/hr`
-                        : "Not set"}
-                    </span>
-                  </p>
-
-                </div>
-
-                <p className="marketplace-experience">
-                  {item.experience_years != null
-                    ? `${item.experience_years} year${
-                        item.experience_years === 1 ? "" : "s"
-                      } experience`
-                    : "Experience not specified"}
-                </p>
-
-                {/* ACTIONS */}
-
-                <div className="marketplace-actions">
-
-                  {item.is_demo ? (
-
-                    <button
-                      type="button"
-                      className="secondary-action-btn"
-                      disabled
-                      title="Demo profiles are for marketplace preview only."
-                    >
-                      Demo Profile
-                    </button>
-
-                  ) : (
-
-                    <>
-                      <Link
-                        href={`/freelancers/${item.id}`}
-                        className="primary-action-link"
-                      >
-                        View Profile
-                      </Link>
-
+                  <div className="marketplace-actions">
+                    {item.is_demo ? (
                       <button
                         type="button"
                         className="secondary-action-btn"
-                        onClick={() => void openInvitationModal(item)}
+                        disabled
+                        title="Demo profiles are for marketplace preview only."
                       >
-                        Invite to Job
+                        Demo Profile
                       </button>
-                    </>
+                    ) : (
+                      <>
+                        <Link
+                          href={`/freelancers/${item.id}`}
+                          className="primary-action-link"
+                        >
+                          View Profile
+                        </Link>
 
-                  )}
-
+                        <button
+                          type="button"
+                          className="secondary-action-btn"
+                          onClick={() =>
+                            void openInvitationModal(item)
+                          }
+                        >
+                          Invite to Job
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-
-              </div>
-
-            ))}
-
+              );
+            })}
           </div>
-
         )}
-
       </section>
 
       {/* INVITATION MODAL */}
