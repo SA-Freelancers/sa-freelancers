@@ -14642,3 +14642,30 @@ main.search-page {
   align-items: center;
   text-align: center;
 }
+/* WHY FHSA - MOBILE FLOW ARROW ALIGNMENT */
+@media (max-width: 650px) {
+  .why-fhsa-strip {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 14px !important;
+  }
+
+  .why-fhsa-strip > div {
+    width: 100%;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .why-fhsa-strip > b {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px;
+    height: 24px;
+    line-height: 1;
+    margin: 0 auto;
+    transform: rotate(90deg);
+  }
+}
