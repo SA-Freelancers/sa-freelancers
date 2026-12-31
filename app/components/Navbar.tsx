@@ -621,6 +621,15 @@ export default function Navbar() {
             : "☰"}
         </button>
 
+        {/* MOBILE PUBLIC NAVIGATION - ALWAYS VISIBLE */}
+        <div className="navbar-public-links-mobile">
+          <Link href="/" onClick={closeMenu} className={`navbar-link ${pathname === "/" ? "active" : ""}`}>Home</Link>
+          <Link href="/safety" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/safety") ? "active" : ""}`}>Safety</Link>
+          <Link href="/support" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/support") ? "active" : ""}`}>Support</Link>
+          <Link href="/community" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/community") ? "active" : ""}`}>Community</Link>
+          <Link href="/search" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/search") ? "active" : ""}`}>Marketplace</Link>
+        </div>
+
         {/* NAVIGATION */}
 
         <nav
