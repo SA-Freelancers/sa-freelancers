@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/app/lib/supabase";
+import PageCinematicBackground from "@/app/components/PageCinematicBackground";
 
 const containsUnsafeContact = (text: string) => {
   const lower = text.toLowerCase();
@@ -126,6 +127,15 @@ if (roleProfile?.role !== "client") {
   return (
     <main className="job-page">
       <section className="job-hero dark-card">
+        <PageCinematicBackground
+  videos={[
+    "/home-videos-optimized/business-planning.mp4",
+    "/home-videos-optimized/partnerships.mp4",
+    "/home-videos-optimized/project-execution.mp4",
+    "/home-videos-optimized/team-collaboration.mp4",
+  ]}
+  label="PROJECTS • PARTNERSHIPS • BUSINESS COLLABORATION"
+/>
         <p className="dashboard-badge">Post Job</p>
 
         <h1>Create a new project</h1>

@@ -259,7 +259,7 @@ export default function Navbar() {
   // PLATFORM MODE
   // ==================================================
 
-  useEffect(() => {
+     useEffect(() => {
     if (
       !authReady ||
       !user
@@ -268,8 +268,10 @@ export default function Navbar() {
     }
 
     /*
-      Admin pages automatically use Admin Platform.
-      Normal client pages use Client Platform.
+      Admin dashboard pages use Admin Platform.
+      Client dashboard pages use Client Platform.
+      Public pages such as Community preserve the
+      currently selected platform.
 
       This does NOT change role or is_admin in Supabase.
     */
@@ -277,26 +279,18 @@ export default function Navbar() {
     if (
       isAdmin &&
       role === "client" &&
-      pathname.startsWith(
-        "/dashboard/admin"
-      )
+      pathname.startsWith("/dashboard/admin")
     ) {
-      setPlatformMode(
-        "admin"
-      );
-
+      setPlatformMode("admin");
       return;
     }
 
     if (
       role === "client" &&
-      !pathname.startsWith(
-        "/dashboard/admin"
-      )
+      pathname.startsWith("/dashboard") &&
+      !pathname.startsWith("/dashboard/admin")
     ) {
-      setPlatformMode(
-        "client"
-      );
+      setPlatformMode("client");
     }
   }, [
     pathname,
