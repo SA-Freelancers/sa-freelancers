@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -623,9 +623,33 @@ export default function Navbar() {
             menuOpen
           }
         >
-          {menuOpen
-            ? "?"
-            : "?"}
+          {menuOpen ? (
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          ) : (
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          )}
         </button>
 
         {/* MOBILE PUBLIC NAVIGATION - ALWAYS VISIBLE */}
@@ -634,7 +658,15 @@ export default function Navbar() {
           <Link href="/safety" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/safety") ? "active" : ""}`}>Safety</Link>
           <Link href="/support" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/support") ? "active" : ""}`}>Support</Link>
           <Link href="/community" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/community") ? "active" : ""}`}>Community</Link>
-          <Link href="/search" onClick={closeMenu} className={`navbar-link ${pathname.startsWith("/search") ? "active" : ""}`}>Marketplace</Link>
+          {authReady && user && role === "freelancer" && (
+            <Link
+              href="/search"
+              onClick={closeMenu}
+              className={`navbar-link ${pathname.startsWith("/search") ? "active" : ""}`}
+            >
+              Marketplace
+            </Link>
+          )}
         </div>
 
         {/* NAVIGATION */}
@@ -702,19 +734,18 @@ export default function Navbar() {
           >
             Community
           </Link>
-
-          {/* FREELANCER NAVIGATION */}
-
-          <Link
-            href="/search"
-            onClick={closeMenu}
-            className={`navbar-link ${
-              pathname.startsWith("/search") ? "active" : ""
-            }`}
-          >
-            Marketplace
-          </Link>
           </div>
+
+          {/* MARKETPLACE - FREELANCERS ONLY */}
+          {authReady && user && role === "freelancer" && (
+            <Link
+              href="/search"
+              onClick={closeMenu}
+              className={`navbar-link ${pathname.startsWith("/search") ? "active" : ""}`}
+            >
+              Marketplace
+            </Link>
+          )}
 
           {/* CLIENT NAVIGATION */}
 
@@ -885,22 +916,29 @@ export default function Navbar() {
                               : 400,
                         }}
                       >
-                        <span>
-                          ??
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: "22px",
+                            height: "22px",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: "6px",
+                            background: "rgba(59,130,246,0.2)",
+                            color: "#60a5fa",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                          }}
+                        >
+                          C
                         </span>
 
-                        <span>
-                          Client Platform
-                        </span>
+                        <span>Client Platform</span>
 
                         {isClientPlatform && (
-                          <span
-                            style={{
-                              marginLeft:
-                                "auto",
-                            }}
-                          >
-                            ?
+                          <span style={{ marginLeft: "auto", fontSize: "10px", fontWeight: 700 }}>
+                            ACTIVE
                           </span>
                         )}
                       </button>
@@ -929,22 +967,29 @@ export default function Navbar() {
                               : 400,
                         }}
                       >
-                        <span>
-                          ???
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: "22px",
+                            height: "22px",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: "6px",
+                            background: "rgba(168,85,247,0.2)",
+                            color: "#c084fc",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                          }}
+                        >
+                          A
                         </span>
 
-                        <span>
-                          Admin Platform
-                        </span>
+                        <span>Admin Platform</span>
 
                         {isAdminPlatform && (
-                          <span
-                            style={{
-                              marginLeft:
-                                "auto",
-                            }}
-                          >
-                            ?
+                          <span style={{ marginLeft: "auto", fontSize: "10px", fontWeight: 700 }}>
+                            ACTIVE
                           </span>
                         )}
                       </button>
