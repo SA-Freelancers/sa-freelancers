@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -11,92 +12,54 @@ type Notification = {
 export default function NotificationBell() {
   const [open, setOpen] = useState(false);
 
+  // Existing sample notifications retained.
   const notifications: Notification[] = [
-    {
-      id: 1,
-      title: "New freelancer registered",
-      time: "3 min ago",
-    },
-    {
-      id: 2,
-      title: "New job posted",
-      time: "15 min ago",
-    },
-    {
-      id: 3,
-      title: "Payment completed",
-      time: "42 min ago",
-    },
-    {
-      id: 4,
-      title: "Review submitted",
-      time: "1 hour ago",
-    },
+    { id: 1, title: "New freelancer registered", time: "3 min ago" },
+    { id: 2, title: "New job posted", time: "15 min ago" },
+    { id: 3, title: "Payment completed", time: "42 min ago" },
+    { id: 4, title: "Review submitted", time: "1 hour ago" },
   ];
 
   return (
-    <div style={{ position: "relative" }}>
+    <div className="admin-notification-menu">
       <button
-        className="accept-btn"
-        onClick={() => setOpen(!open)}
-        style={{
-          position: "relative",
-        }}
+        type="button"
+        className="admin-notification-trigger"
+        onClick={() => setOpen((previous) => !previous)}
+        aria-label={`Notifications: ${notifications.length} unread`}
+        aria-expanded={open}
       >
-        🔔
-
-        <span
-          style={{
-            position: "absolute",
-            top: -8,
-            right: -8,
-            background: "#ef4444",
-            color: "white",
-            borderRadius: "50%",
-            width: 22,
-            height: 22,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            fontSize: 12,
-          }}
+        <svg
+          width="23"
+          height="23"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
         >
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+
+        <span className="admin-notification-badge">
           {notifications.length}
         </span>
       </button>
 
       {open && (
-        <div
-          className="dark-card"
-          style={{
-            position: "absolute",
-            top: 55,
-            right: 0,
-            width: 320,
-            zIndex: 999,
-            padding: 20,
-          }}
-        >
+        <div className="dark-card admin-notification-dropdown">
           <h3>Notifications</h3>
 
           {notifications.map((notification) => (
             <div
               key={notification.id}
-              style={{
-                padding: "12px 0",
-                borderBottom:
-                  "1px solid rgba(255,255,255,.08)",
-              }}
+              className="admin-notification-item"
             >
               <div>{notification.title}</div>
-
-              <small
-                style={{
-                  opacity: .6,
-                }}
-              >
-                {notification.time}
-              </small>
+              <small>{notification.time}</small>
             </div>
           ))}
         </div>
