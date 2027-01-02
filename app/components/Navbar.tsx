@@ -1090,36 +1090,37 @@ export default function Navbar() {
 
                   {/* ADMIN PLATFORM */}
 
-                  {isAdminPlatform && (
-                    <>
-                      <Link
-                        href="/dashboard/admin"
-                        onClick={
-                          closeMenu
-                        }
-                      >
-                        Admin Dashboard
-                      </Link>
+{isAdminPlatform && (
+  <>
+    <Link
+      href="/dashboard/admin"
+      onClick={closeMenu}
+    >
+      Admin Dashboard
+    </Link>
 
-                      <Link
-                        href="/dashboard/admin/moderation"
-                        onClick={
-                          closeMenu
-                        }
-                      >
-                        Moderation
-                      </Link>
+    <Link
+      href="/dashboard/admin/community-publishing"
+      onClick={closeMenu}
+    >
+      Community Publishing
+    </Link>
 
-                      <Link
-                        href="/dashboard/admin/user-reports"
-                        onClick={
-                          closeMenu
-                        }
-                      >
-                        User Reports
-                      </Link>
-                    </>
-                  )}
+    <Link
+      href="/dashboard/admin/moderation"
+      onClick={closeMenu}
+    >
+      Moderation
+    </Link>
+
+    <Link
+      href="/dashboard/admin/user-reports"
+      onClick={closeMenu}
+    >
+      User Reports
+    </Link>
+  </>
+)}
 
                   {/* ADMIN ACCOUNT THAT IS NOT A CLIENT */}
 
@@ -1137,10 +1138,15 @@ export default function Navbar() {
                       </Link>
 
                       <Link
+                        href="/dashboard/admin/community-publishing"
+                        onClick={closeMenu}
+                      >
+                        Community Publishing
+                      </Link>
+
+                      <Link
                         href="/dashboard/admin/moderation"
-                        onClick={
-                          closeMenu
-                        }
+                        onClick={closeMenu}
                       >
                         Moderation
                       </Link>

@@ -35,7 +35,6 @@ async function verifyAdmin(request: NextRequest) {
   }
 
   const admin = createAdminClient();
-
   const { data, error } = await admin.auth.getUser(token);
 
   if (error || !data.user) {
@@ -85,6 +84,7 @@ export async function POST(request: NextRequest) {
       queueId?: unknown;
       action?: unknown;
       reason?: unknown;
+      scheduledAt?: unknown;
     };
 
     const queueId =
@@ -94,6 +94,11 @@ export async function POST(request: NextRequest) {
 
     const reason =
       typeof input.reason === "string" ? input.reason.trim() : "";
+
+    const scheduledAt =
+      typeof input.scheduledAt === "string"
+        ? input.scheduledAt.trim()
+        : "";
 
     const uuidPattern =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -126,6 +131,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    let scheduledTimestamp: string | null = null;
+
+    if (action === "approve") {
+      if (!scheduledAt) {
+        return NextResponse.json(
+          { error: "A publishing date and time are required." },
+          { status: 400 }
+        );
+      }
+
+      const parsedDate = new Date(scheduledAt);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return NextResponse.json(
+          { error: "The publishing date and time are invalid." },
+          { status: 400 }
+        );
+      }
+
+      if (parsedDate.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { error: "The publishing date and time must be in the future." },
+          { status: 400 }
+        );
+      }
+
+      scheduledTimestamp = parsedDate.toISOString();
+    }
+
     const { data, error } = await verification.admin.rpc(
       "review_community_publication",
       {
@@ -133,6 +167,7 @@ export async function POST(request: NextRequest) {
         p_admin_id: verification.userId,
         p_action: action,
         p_reason: action === "reject" ? reason : null,
+        p_scheduled_at: scheduledTimestamp,
       }
     );
 
@@ -161,7 +196,7 @@ export async function POST(request: NextRequest) {
       auditLogged: true,
       message:
         action === "approve"
-          ? "Publication approved successfully."
+          ? "Publication approved and scheduled successfully."
           : "Publication rejected successfully.",
       item: data.item,
     });

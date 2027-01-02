@@ -161,6 +161,9 @@ export default function CommunityPublishingPage() {
   const [reviewError, setReviewError] = useState("");
   const [reviewActionId, setReviewActionId] =
     useState<string | null>(null);
+  const [scheduleValues, setScheduleValues] = useState<
+    Record<string, { date: string; time: string }>
+  >({});
 
   const loadDashboard = useCallback(async () => {
     setRefreshing(true);
@@ -215,10 +218,42 @@ export default function CommunityPublishingPage() {
     action: ReviewAction
   ) {
     let reason = "";
+    let scheduledAt: string | null = null;
 
     if (action === "approve") {
+      const selected = scheduleValues[queueId];
+
+      if (!selected?.date || !selected?.time) {
+        setReviewError(
+          "Select both a publishing date and time before approving this post."
+        );
+        setReviewMessage("");
+        return;
+      }
+
+      // Interpret the selected date and time as South African time (UTC+2).
+      const scheduledDate = new Date(
+        `${selected.date}T${selected.time}:00+02:00`
+      );
+
+      if (Number.isNaN(scheduledDate.getTime())) {
+        setReviewError("The selected publishing date and time are invalid.");
+        setReviewMessage("");
+        return;
+      }
+
+      if (scheduledDate.getTime() <= Date.now()) {
+        setReviewError(
+          "The publishing date and time must be in the future."
+        );
+        setReviewMessage("");
+        return;
+      }
+
+      scheduledAt = scheduledDate.toISOString();
+
       const confirmed = window.confirm(
-        "Approve this publication?\n\nThe item will move to the approved state. It will NOT be published automatically."
+        `Approve and schedule this publication for ${formatDate(scheduledAt)} South African time?\n\nThe post will not be published immediately.`
       );
 
       if (!confirmed) return;
@@ -282,6 +317,7 @@ export default function CommunityPublishingPage() {
             queueId,
             action,
             reason,
+            scheduledAt,
           }),
           cache: "no-store",
         }
@@ -693,61 +729,129 @@ export default function CommunityPublishingPage() {
 
                     <div
                       style={{
-                        display: "flex",
+                        display: "grid",
                         gap: 12,
-                        flexWrap: "wrap",
                         marginTop: 18,
                       }}
                     >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void reviewPost(post.id, "approve")
-                        }
-                        disabled={reviewActionId !== null}
+                      <div
                         style={{
-                          padding: "10px 18px",
-                          borderRadius: 8,
-                          border: "1px solid rgba(22,163,74,.5)",
-                          background: "rgba(22,163,74,.15)",
-                          color: "inherit",
-                          cursor:
-                            reviewActionId !== null
-                              ? "not-allowed"
-                              : "pointer",
-                          opacity:
-                            reviewActionId !== null ? 0.6 : 1,
-                          fontWeight: 600,
+                          display: "grid",
+                          gridTemplateColumns:
+                            "repeat(auto-fit, minmax(200px, 1fr))",
+                          gap: 12,
                         }}
                       >
-                        {reviewActionId === post.id
-                          ? "Processing..."
-                          : "Approve post"}
-                      </button>
+                        <label style={{ display: "grid", gap: 6 }}>
+                          <strong>Publishing date</strong>
+                          <input
+                            type="date"
+                            required
+                            min={new Intl.DateTimeFormat("en-CA", {
+                              timeZone: "Africa/Johannesburg",
+                              year: "numeric",
+                              month: "2-digit",
+                              day: "2-digit",
+                            }).format(new Date())}
+                            value={scheduleValues[post.id]?.date ?? ""}
+                            onChange={(event) =>
+                              setScheduleValues((current) => ({
+                                ...current,
+                                [post.id]: {
+                                  date: event.target.value,
+                                  time: current[post.id]?.time ?? "",
+                                },
+                              }))
+                            }
+                            style={{
+                              padding: 10,
+                              borderRadius: 8,
+                              width: "100%",
+                            }}
+                          />
+                        </label>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void reviewPost(post.id, "reject")
-                        }
-                        disabled={reviewActionId !== null}
+                        <label style={{ display: "grid", gap: 6 }}>
+                          <strong>Publishing time (South African time)</strong>
+                          <input
+                            type="time"
+                            required
+                            value={scheduleValues[post.id]?.time ?? ""}
+                            onChange={(event) =>
+                              setScheduleValues((current) => ({
+                                ...current,
+                                [post.id]: {
+                                  date: current[post.id]?.date ?? "",
+                                  time: event.target.value,
+                                },
+                              }))
+                            }
+                            style={{
+                              padding: 10,
+                              borderRadius: 8,
+                              width: "100%",
+                            }}
+                          />
+                        </label>
+                      </div>
+
+                      <div
                         style={{
-                          padding: "10px 18px",
-                          borderRadius: 8,
-                          border: "1px solid rgba(239,68,68,.5)",
-                          background: "rgba(239,68,68,.12)",
-                          color: "inherit",
-                          cursor:
-                            reviewActionId !== null
-                              ? "not-allowed"
-                              : "pointer",
-                          opacity:
-                            reviewActionId !== null ? 0.6 : 1,
-                          fontWeight: 600,
+                          display: "flex",
+                          gap: 12,
+                          flexWrap: "wrap",
                         }}
                       >
-                        Reject post
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void reviewPost(post.id, "approve")
+                          }
+                          disabled={reviewActionId !== null}
+                          style={{
+                            padding: "10px 18px",
+                            borderRadius: 8,
+                            border: "1px solid rgba(22,163,74,.5)",
+                            background: "rgba(22,163,74,.15)",
+                            color: "inherit",
+                            cursor:
+                              reviewActionId !== null
+                                ? "not-allowed"
+                                : "pointer",
+                            opacity:
+                              reviewActionId !== null ? 0.6 : 1,
+                            fontWeight: 600,
+                          }}
+                        >
+                          {reviewActionId === post.id
+                            ? "Processing..."
+                            : "Approve and schedule"}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void reviewPost(post.id, "reject")
+                          }
+                          disabled={reviewActionId !== null}
+                          style={{
+                            padding: "10px 18px",
+                            borderRadius: 8,
+                            border: "1px solid rgba(239,68,68,.5)",
+                            background: "rgba(239,68,68,.12)",
+                            color: "inherit",
+                            cursor:
+                              reviewActionId !== null
+                                ? "not-allowed"
+                                : "pointer",
+                            opacity:
+                              reviewActionId !== null ? 0.6 : 1,
+                            fontWeight: 600,
+                          }}
+                        >
+                          Reject post
+                        </button>
+                      </div>
                     </div>
 
                     <p
